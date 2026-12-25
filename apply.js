@@ -14,8 +14,6 @@
 8
   <button class="w-full py-2 rounded bg-purple-600">Send application</button></form><p id="apply-msg" role="status" class="text-sm text-fuchsia-300 mt-2"></p></section>`);
 9
-
-
   const form = document.getElementById('apply'), msg = document.getElementById('apply-msg');
 10
   const sent = () => { form.hidden = true; msg.textContent = 'Your application was sent. A leader will review it.'; };
@@ -24,6 +22,8 @@
 12
   if (data?.length) return sent();
 13
+
+
   form.onsubmit = async e => {
 14
     e.preventDefault();
