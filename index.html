@@ -780,6 +780,15 @@
     ];
 
     const rosterGrid = document.getElementById('roster-grid');
+    // Stats shown while the mouse is over a card (tap the card on phones)
+    function statsPanel(p) {
+      const rows = [['Rank', p.stats.rank], ['Matches', p.stats.matches], ['Wins', p.stats.wins], ['K/D', p.stats.kd]];
+      return `<div class="absolute inset-0 z-10 rounded-[inherit] bg-[#14061f]/95 p-6 flex flex-col justify-center opacity-0 pointer-events-none transition-opacity duration-300 group-hover:opacity-100 group-focus:opacity-100">
+        <p class="font-display font-bold text-xl text-white mb-3">${p.tag}</p>
+        <dl class="grid grid-cols-2 gap-3">${rows.map(([label, value]) => `<div><dd class="font-display font-bold text-2xl text-fuchsia-300 break-words">${value}</dd><dt class="text-xs text-purple-300">${label}</dt></div>`).join('')}</dl>
+      </div>`;
+    }
+
     function createPlayerCard(p) {
       return p.open ? `
         <button onclick="openContactModal()" class="glass-card rounded-2xl p-6 group flex flex-col items-center text-center border-dashed border-purple-400/40 hover:border-fuchsia-400 w-full cursor-pointer">
@@ -798,7 +807,8 @@
           </p>
         </button>
       ` : `
-        <div class="glass-card rounded-2xl p-6 group flex flex-col items-center text-center">
+        <div ${p.stats ? 'tabindex="0"' : ''} class="glass-card rounded-2xl p-6 group flex flex-col items-center text-center">
+          ${p.stats ? statsPanel(p) : ''}
           <div class="w-24 h-24 rounded-full p-[2px] bg-gradient-to-tr from-purple-700 via-fuchsia-500 to-purple-300 shadow-[0_0_20px_rgba(168,85,247,0.3)] group-hover:shadow-[0_0_32px_rgba(168,85,247,0.65)] transition-shadow">
             ${p.image ? `
               <img
@@ -903,13 +913,14 @@
       if (error || JSON.stringify(data) === lastRoster) return;
       lastRoster = JSON.stringify(data);
       players.splice(fixedCards); // replace old account cards so nothing is doubled
-      players.forEach((p, i) => p.image = fixedImages[i]);
+      players.forEach((p, i) => { p.image = fixedImages[i]; delete p.stats; });
       data.forEach(u => {
         const image = u.avatar_url ? esc(u.avatar_url) : null;
+        const stats = u.matches == null ? null : { rank: esc(u.rank), matches: esc(u.matches), wins: esc(u.wins), kd: esc(u.kd_ratio) };
         // An account with the same name as a fixed card (YKM) puts its photo on that card
         const card = players.slice(0, fixedCards).find(p => !p.open && bareTag(p.tag).toUpperCase() === bareTag(u.gamer_tag).toUpperCase());
-        if (card) card.image = image || card.image;
-        else players.push({ tag: esc(u.gamer_tag), clan: esc(u.clan), name: 'Member', role: esc(u.role), game: esc(u.main_game), initials: esc(bareTag(u.gamer_tag).slice(0, 3)), image });
+        if (card) Object.assign(card, { image: image || card.image, stats });
+        else players.push({ tag: esc(u.gamer_tag), clan: esc(u.clan), name: 'Member', role: esc(u.role), game: esc(u.main_game), initials: esc(bareTag(u.gamer_tag).slice(0, 3)), image, stats });
       });
       renderRoster();
     }
