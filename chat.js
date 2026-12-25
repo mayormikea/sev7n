@@ -134,6 +134,8 @@ const RELAY = [];
   #ch .bar button.off,#ch .bar #call-leave{background:#ea4335}
   #ch .bar button.used{background:#c4b5fd}
   @media (max-width:700px){.tile .face{width:84px;height:84px;font-size:34px}.tile small{font-size:13px}.foot{padding:8px}}
+  .row.event{justify-content:center;align-items:center;gap:6px 12px;font-size:13px;color:#c4b5fd;text-align:center}
+  #ch .event .join{background:#248a52;color:#fff;border-radius:99px;padding:7px 16px;font-weight:600}
   </style>`);
 
   const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -174,6 +176,7 @@ const RELAY = [];
   const show = m => {
     if (seen.has(m.id) || m.game !== me.main_game) return;
     seen.add(m.id);
+    if (m.kind === 'call' || m.kind === 'call_end') return showEvent(m);
     const mine = m.user_id === me.id, row = el('div', mine ? 'row mine' : 'row'), col = el('div', 'col');
     row.dataset.id = m.id;
     const when = new Date(m.created_at), who = el('div', 'who');
@@ -207,6 +210,23 @@ const RELAY = [];
     log.insertBefore(row, [...log.children].find(c => Number(c.dataset.id) > m.id) || null);
     log.scrollTop = log.scrollHeight;
   };
+  // "Started a call" and "call ended" lines
+  const showEvent = m => {
+    const video = m.body === 'video', what = video ? 'video call' : 'voice call', row = el('div', 'row event');
+    Object.assign(row.dataset, { id: m.id, at: new Date(m.created_at).getTime(), user: '', kind: m.kind, type: m.body });
+    const time = new Date(m.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    row.append(el('span', '', `${video ? '📹' : '📞'} ${m.kind === 'call' ? `${m.name} started a ${what}` : `${video ? 'Video' : 'Voice'} call ended`} · ${time}`));
+    if (m.kind === 'call') {
+      const join_ = Object.assign(el('button', 'join', video ? 'Join video call' : 'Join call'), { type: 'button' });
+      join_.onclick = () => {
+        if (channel) return showCall(true);
+        wantCamera = video; join();
+      };
+      row.append(join_);
+    }
+    log.insertBefore(row, [...log.children].find(c => Number(c.dataset.id) > m.id) || null);
+    log.scrollTop = log.scrollHeight;
+  };
   // Date lines, and one header for messages sent close together
   new MutationObserver(() => {
     let last;
@@ -217,6 +237,8 @@ const RELAY = [];
       r.classList.toggle('cont', !newDay && last.dataset.user === r.dataset.user && r.dataset.at - last.dataset.at < 300000);
       last = r;
     });
+    const calls = [...log.querySelectorAll('.event')];
+    calls.forEach((r, i) => { const b = r.querySelector('.join'); if (b) b.hidden = i !== calls.length - 1; });
   }).observe(log, { childList: true });
   const history = async () => {
     const { data, error } = await sb.from('chat').select('*').order('id', { ascending: false }).limit(50);
@@ -282,7 +304,7 @@ const RELAY = [];
 
   // Voice call: audio goes directly between browsers, Supabase only introduces them
   const myId = crypto.randomUUID(), peers = new Map(), meters = new Map();
-  let channel, mic, ctx, timer, video = null, source = '', muted = false, deaf = false;
+  let inCall = false, channel, mic, ctx, timer, video = null, source = '', muted = false, deaf = false;
   const send = (to, data) => channel.send({ type: 'broadcast', event: 'signal', payload: { from: myId, to, ...data } });
   const listen = (id, stream) => {
     const a = ctx.createAnalyser(); a.fftSize = 512;
@@ -385,6 +407,10 @@ const RELAY = [];
   const sync = () => {
     const ids = Object.keys(channel.presenceState());
     [...peers.keys()].filter(id => !ids.includes(id)).forEach(drop);
+    if (!inCall && ids.includes(myId)) {
+      inCall = true;
+      if (ids.length === 1) post({ kind: 'call', body: wantCamera ? 'video' : 'voice' }); // first one in starts the call
+    }
     ids.filter(id => id > myId && !peers.has(id)).forEach(id => offer(id));
     draw();
   };
@@ -421,6 +447,12 @@ const RELAY = [];
   };
   const busy = on => $('top-call').disabled = $('video-call').disabled = on;
   const leave = async reason => {
+    // The last person to leave ends the call
+    if (!reason && inCall && channel && !Object.keys(channel.presenceState()).some(id => id !== myId)) {
+      const started = [...log.querySelectorAll('.event')].at(-1);
+      post({ kind: 'call_end', body: started?.dataset.type || 'voice' });
+    }
+    inCall = false;
     [...peers.keys()].forEach(drop); meters.clear(); clearInterval(timer);
     mic?.getTracks().forEach(t => t.stop()); mic = null;
     setVideo(null);
