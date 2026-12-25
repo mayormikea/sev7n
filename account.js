@@ -33,7 +33,7 @@
         ${links.filter(l => l[2]).map(l => `<a href="${l[0]}" class="${item}">${l[1]}</a>`).join('')}
         <button type="button" onclick="logout()" class="${item}">Logout</button></div></details>`;
     // Keep the top bar fixed while scrolling
-    Object.assign(bar.style, { position: 'sticky', top: '0', zIndex: '40', background: '#050208', paddingTop: '1rem' });
+    Object.assign(bar.style, { position: 'sticky', top: '.5rem', zIndex: '40', background: 'rgba(48,18,84,.35)', backdropFilter: 'blur(18px) saturate(160%)', webkitBackdropFilter: 'blur(18px) saturate(160%)', border: '1px solid rgba(233,213,255,.18)', borderRadius: '1.4rem', padding: '1rem' });
     menu = document.getElementById('user-menu');
   }
   menu.querySelector('[data-edit]').onclick = () => { menu.open = false; open(); };
