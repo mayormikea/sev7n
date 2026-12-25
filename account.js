@@ -1,0 +1,61 @@
+// Every signed-in account: profile menu in the top bar, edit name and picture
+(async () => {
+  const p = await getProfile(); if (!p) return;
+  const item = 'block w-full text-left px-3 py-2 rounded-lg text-[11px] font-bold uppercase tracking-widest text-purple-100 hover:bg-purple-700/40';
+  const face = p.avatar_url
+    ? `<img src="${esc(p.avatar_url)}" alt="" class="w-7 h-7 rounded-full object-cover">`
+    : `<span class="w-7 h-7 rounded-full bg-purple-700 flex items-center justify-center">${esc(p.gamer_tag.slice(0, 1).toUpperCase())}</span>`;
+
+  document.body.insertAdjacentHTML('beforeend', `<dialog id="acct" class="rounded-2xl p-6 w-80 bg-[#120521] text-white border border-purple-500/50">
+  <form id="acct-form" class="space-y-3"><h2 class="text-xl font-bold">Edit profile</h2>
+  <label class="block text-sm">Name<input name="tag" required maxlength="30" class="w-full px-3 py-2 rounded bg-black/40"></label>
+  <label class="block text-sm">Profile picture (JPG, PNG or WebP, up to 2 MB)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs mt-1"></label>
+  <p id="acct-msg" role="status" class="text-rose-300 text-sm"></p>
+  <button class="w-full py-2 rounded bg-purple-600">Save</button>
+  <button type="button" id="acct-cancel" class="w-full text-purple-300">Cancel</button></form></dialog>`);
+  const dialog = document.getElementById('acct'), form = document.getElementById('acct-form');
+  const msg = t => document.getElementById('acct-msg').textContent = t;
+  const open = () => { form.reset(); form.elements.tag.value = p.gamer_tag; msg(''); dialog.showModal(); };
+  document.getElementById('acct-cancel').onclick = () => dialog.close();
+
+  let menu = document.getElementById('user-menu'); // landing page already has one
+  if (menu) {
+    menu.querySelector('summary').insertAdjacentHTML('afterbegin', face);
+    menu.querySelector('div').insertAdjacentHTML('afterbegin', `<button type="button" data-edit class="${item}">Edit profile</button>`);
+  } else {
+    const bar = document.querySelector('header') || document.querySelector('body > div > div');
+    const links = [['index.html', 'Landing page', true], ['admin.html', 'Admin page', p.role === 'Admin'],
+      ['leader.html', 'Leader page', p.role !== 'User'], ['member.html', 'Member page', true]];
+    bar.lastElementChild.outerHTML = `<details id="user-menu" class="relative">
+      <summary class="list-none cursor-pointer flex items-center gap-2 px-3 py-2 rounded-lg bg-purple-600/20 border border-purple-400/40 text-xs font-bold text-white">${face}<span>${esc(p.gamer_tag)}</span><span aria-hidden="true">▾</span></summary>
+      <div class="absolute right-0 mt-2 w-44 p-2 rounded-xl bg-[#120521] border border-purple-500/40 shadow-xl">
+        <button type="button" data-edit class="${item}">Edit profile</button>
+        ${links.filter(l => l[2]).map(l => `<a href="${l[0]}" class="${item}">${l[1]}</a>`).join('')}
+        <button type="button" onclick="logout()" class="${item}">Logout</button></div></details>`;
+    // Keep the top bar fixed while scrolling
+    Object.assign(bar.style, { position: 'sticky', top: '0', zIndex: '40', background: '#050208', paddingTop: '1rem' });
+    menu = document.getElementById('user-menu');
+  }
+  menu.querySelector('[data-edit]').onclick = () => { menu.open = false; open(); };
+  document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.open = false; });
+
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const tag = form.elements.tag.value.trim(), file = form.elements.photo.files[0];
+    if (!tag) return msg('Enter a name.');
+    if (file && file.size > 2097152) return msg('That picture is over 2 MB.');
+    msg('Saving...');
+    if (tag !== p.gamer_tag) {
+      const { error } = await sb.rpc('update_me', { tag, game: p.main_game });
+      if (error) return msg(/duplicate/i.test(error.message) ? 'That name is taken.' : error.message);
+    }
+    if (file) {
+      const path = `${p.id}/avatar`, bucket = sb.storage.from('avatars');
+      const up = await bucket.upload(path, file, { upsert: true, contentType: file.type });
+      if (up.error) return msg(up.error.message);
+      const { error } = await sb.rpc('set_avatar', { url: `${bucket.getPublicUrl(path).data.publicUrl}?v=${Date.now()}` });
+      if (error) return msg(error.message);
+    }
+    location.reload();
+  };
+})();

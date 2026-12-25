@@ -284,7 +284,7 @@
           SΞVG
         </span>
         <span class="hidden sm:inline-block h-5 w-px bg-purple-500/40"></span>
-        <span class="hidden sm:inline-block font-brand italic font-medium tracking-[0.3em] text-xs text-purple-100/90 group-hover:text-white transition-colors">
+        <span class="hidden sm:inline-block whitespace-nowrap font-brand italic font-medium tracking-[0.3em] text-xs text-purple-100/90 group-hover:text-white transition-colors">
           SEV7N GENERALS
         </span>
       </a>
@@ -310,40 +310,23 @@
         </a>
 
         <!-- Signed-in User Badge (Hidden until login) -->
-        <div id="nav-user-info" class="hidden items-center gap-2">
-          <a
-            id="nav-admin-btn"
-            href="admin.html"
-            class="hidden px-3 py-1.5 rounded-lg text-[10px] font-display font-bold uppercase tracking-widest bg-fuchsia-600/30 border border-fuchsia-400/50 text-fuchsia-200 hover:bg-fuchsia-600/50 transition-colors"
-          >
-            Admin Page
-          </a>
-          <a
-            id="nav-leader-btn"
-            href="leader.html"
-            class="hidden px-3 py-1.5 rounded-lg text-[10px] font-display font-bold uppercase tracking-widest bg-purple-700/35 border border-purple-400/50 text-purple-100 hover:bg-purple-700/55 transition-colors"
-          >
-            Leader Page
-          </a>
-          <a
-            id="nav-profile-btn"
-            href="member.html"
-            class="px-3 py-1.5 rounded-lg text-[10px] font-display font-bold uppercase tracking-widest bg-purple-600/25 border border-purple-400/40 text-purple-100 hover:bg-purple-600/45 transition-colors"
-          >
-            Member Page
-          </a>
-          <span id="nav-user-tag" class="px-3 py-1.5 rounded-lg bg-purple-600/20 border border-purple-400/40 text-xs font-display font-bold tracking-wider text-purple-200"></span>
-          <button
-            onclick="logoutUser()"
-            class="px-3 py-1.5 rounded-lg text-[10px] font-display font-bold uppercase tracking-widest border border-purple-500/30 text-purple-300 hover:text-white hover:border-fuchsia-400 transition-colors"
-          >
-            Logout
-          </button>
+        <div id="nav-user-info" class="hidden items-center">
+          <details id="user-menu" class="relative">
+            <summary class="list-none cursor-pointer flex items-center gap-2 whitespace-nowrap px-3 py-2 rounded-lg bg-purple-600/20 border border-purple-400/40 text-xs font-display font-bold tracking-wider text-purple-200">
+              <span id="nav-user-tag"></span><span aria-hidden="true">▾</span>
+            </summary>
+            <div class="absolute right-0 mt-2 w-44 p-2 rounded-xl bg-[#120521] border border-purple-500/40 shadow-xl z-50">
+              <a id="nav-admin-btn" href="admin.html" class="hidden block px-3 py-2 rounded-lg text-[11px] font-display font-bold uppercase tracking-widest text-purple-100 hover:bg-purple-700/40">Admin Page</a>
+              <a id="nav-leader-btn" href="leader.html" class="hidden block px-3 py-2 rounded-lg text-[11px] font-display font-bold uppercase tracking-widest text-purple-100 hover:bg-purple-700/40">Leader Page</a>
+              <a id="nav-profile-btn" href="member.html" class="block px-3 py-2 rounded-lg text-[11px] font-display font-bold uppercase tracking-widest text-purple-100 hover:bg-purple-700/40">Member Page</a>
+              <button onclick="logoutUser()" class="w-full text-left px-3 py-2 rounded-lg text-[11px] font-display font-bold uppercase tracking-widest text-fuchsia-300 hover:bg-purple-700/40 border-t border-purple-500/20">Logout</button>
+            </div>
+          </details>
         </div>
 
         <button
           onclick="openContactModal()"
-          class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-xs font-display font-bold tracking-[0.18em] uppercase bg-gradient-to-r from-purple-700 via-purple-600 to-fuchsia-600 text-white border border-purple-400/50 shadow-[0_0_20px_rgba(168,85,247,0.35)] hover:shadow-[0_0_30px_rgba(168,85,247,0.65)] transition-all hover:-translate-y-0.5"
+          class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-lg whitespace-nowrap text-xs font-display font-bold tracking-[0.18em] uppercase bg-gradient-to-r from-purple-700 via-purple-600 to-fuchsia-600 text-white border border-purple-400/50 shadow-[0_0_20px_rgba(168,85,247,0.35)] hover:shadow-[0_0_30px_rgba(168,85,247,0.65)] transition-all hover:-translate-y-0.5"
         >
           Join SΞVG
         </button>
@@ -801,6 +784,7 @@
       const m = document.getElementById('mobile-auth-btn'); m.href = pageFor(p.role); m.textContent = 'My portal';
     }
     const logoutUser = logout;
+    document.addEventListener('click', e => { const menu = document.getElementById('user-menu'); if (!menu.contains(e.target)) menu.open = false; });
 
     // Founding Roster Data & Open Tryout Slots
     const players = [
@@ -938,5 +922,6 @@
     showSignedIn(); loadMembers();
   </script>
 <script src="site.js"></script>
+<script src="account.js"></script>
 </body>
 </html>

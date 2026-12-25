@@ -45,7 +45,6 @@
     </div>
   </div>
 
-  <button onclick="editProfile()" class="max-w-3xl mx-auto block mt-4 px-4 py-2 rounded-lg bg-purple-600 text-white">Edit profile</button>
   <script>
 async function loadProfile() {
   const p = await requireRole(); if (!p) return;
@@ -56,14 +55,10 @@ async function loadProfile() {
   document.getElementById('stat-matches').closest('.glass-card').hidden = !p.approved;
   const form = document.getElementById('apply');
   if (form) form.closest('section').hidden = p.approved;
-  document.getElementById('nav-landing').classList.remove('hidden');
-  document.getElementById('nav-leader').classList.toggle('hidden', p.role === 'User');
-  document.getElementById('nav-admin').classList.toggle('hidden', p.role !== 'Admin');
 }
 loadProfile(); setInterval(loadProfile, 15000);
 </script>
-<script src="avatar.js"></script>
-<script src="profile.js"></script>
 <script src="apply.js"></script>
+<script src="account.js"></script>
 </body>
 </html>
