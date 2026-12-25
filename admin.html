@@ -1,183 +1,92 @@
 <!DOCTYPE html>
-2
 <html lang="en">
-3
 <head>
-4
   <meta charset="UTF-8" />
-5
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://tlxljqhdtphpunzeyiqf.supabase.co; object-src 'none'; base-uri 'self'">
-6
 <meta name="referrer" content="strict-origin-when-cross-origin">
-7
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-8
   <title>SEV7N GENERALS (SΞVG) — Admin Portal</title>
-9
   <script src="https://cdn.tailwindcss.com"></script>
-10
-
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-11
   <script src="auth.js"></script>
-12
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
-13
   <style>
-14
     body { background: #050208; color: #f3ecfa; font-family: 'Inter', sans-serif; }
-15
     .font-display { font-family: 'Rajdhani', sans-serif; }
-16
     .glass-card { background: rgba(16, 6, 28, 0.72); border: 1px solid rgba(192, 38, 211, 0.35); }
-17
   </style>
-18
+<link rel="stylesheet" href="effects.css">
 </head>
-19
 <body class="min-h-screen p-4 sm:p-8">
-20
   <div class="max-w-5xl mx-auto space-y-6">
-21
     <header class="flex flex-wrap items-center justify-between gap-4 border-b border-fuchsia-500/25 pb-4">
-22
       <div>
-23
         <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-fuchsia-600/25 text-fuchsia-200 border border-fuchsia-400/40">Admin Portal</span>
-24
         <h1 class="mt-2 font-display italic font-bold uppercase text-3xl text-white">SΞVG Command Center</h1>
-25
       </div>
-26
       <div class="flex flex-wrap gap-2">
-27
         <a href="index.html" class="px-3.5 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Landing</a>
-28
         <a href="leader.html" class="px-3.5 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Leader</a>
-29
         <a href="member.html" class="px-3.5 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Member</a>
-30
         <button onclick="logout()" class="px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest bg-fuchsia-600 text-white">Logout</button>
-31
       </div>
-32
     </header>
-33
 
-34
     <div class="grid grid-cols-3 gap-4 text-center">
-35
       <div class="glass-card rounded-2xl p-5">
-36
         <div id="count-users" class="font-display font-bold text-3xl text-white">0</div>
-37
         <div class="text-[10px] uppercase tracking-widest text-purple-300 mt-1">Members</div>
-38
       </div>
-39
       <div class="glass-card rounded-2xl p-5">
-40
         <div id="count-reg" class="font-display font-bold text-3xl text-fuchsia-400">0</div>
-41
         <div class="text-[10px] uppercase tracking-widest text-purple-300 mt-1">Tryout applications</div>
-42
       </div>
-43
       <div class="glass-card rounded-2xl p-5">
-44
         <div id="count-admins" class="font-display font-bold text-3xl text-purple-200">0</div>
-45
         <div class="text-[10px] uppercase tracking-widest text-purple-300 mt-1">Admins &amp; Leaders</div>
-46
       </div>
-47
     </div>
-48
 
-49
     <div class="glass-card rounded-2xl overflow-hidden">
-50
       <div class="px-5 py-4 border-b border-purple-500/20 flex items-center justify-between">
-51
         <h2 class="font-display font-bold uppercase tracking-widest text-sm text-white">Accounts &amp; Role Control</h2>
-52
         <button onclick="loadAdminData()" class="text-xs text-fuchsia-300 hover:text-white">Refresh</button>
-53
       </div>
-54
       <div class="overflow-x-auto">
-55
         <table class="w-full text-left text-xs">
-56
           <thead class="bg-purple-950/60 text-purple-300 uppercase text-[10px]">
-57
             <tr>
-58
               <th class="px-4 py-3">Gamer Tag</th>
-59
               <th class="px-4 py-3">Email</th>
-60
               <th class="px-4 py-3">Division</th>
-61
               <th class="px-4 py-3">Role</th>
-62
               <th class="px-4 py-3 text-right">Actions</th>
-63
             </tr>
-64
           </thead>
-65
           <tbody id="admin-rows" class="divide-y divide-purple-500/15"></tbody>
-66
         </table>
-67
       </div>
-68
     </div>
-69
   </div>
-70
 
-71
   <script>
-72
 let me;
-73
 async function setRole(id, role) { const { error } = await sb.from('profiles').update(role === 'User' ? { role } : { role, approved: true }).eq('id', id); if (error) alert(error.message); loadAdminData(); }
-74
 async function removeUser(id) { if (!confirm('Remove from the clan? The account can still log in.')) return; const { error } = await sb.from('profiles').update({ approved: false, role: 'User' }).eq('id', id); if (error) alert(error.message); loadAdminData(); }
-75
 async function loadAdminData() {
-76
   me = me || await requireRole('Admin'); if (!me) return;
-77
   const { data } = await sb.from('profiles').select('*').order('gamer_tag');
-78
   const { count } = await sb.from('applications').select('*', { count: 'exact', head: true });
-79
   const list = data || [];
-80
   document.getElementById('count-users').textContent = list.filter(u => u.approved).length;
-81
   document.getElementById('count-reg').textContent = count || 0;
-82
   document.getElementById('count-admins').textContent = list.filter(u => u.role !== 'User').length;
-83
   document.getElementById('admin-rows').innerHTML = list.map(u => `<tr><td class="px-4 py-3 text-white">${esc(u.gamer_tag)}</td><td class="px-4 py-3">${esc(u.email)}</td><td class="px-4 py-3">${esc(u.main_game)}</td><td class="px-4 py-3">${u.approved ? u.role : 'Applicant'}</td>
-84
     <td class="px-4 py-3 text-right space-x-2">${u.id === me.id ? 'You' : ['Admin','Leader','User'].map(r => `<button onclick="setRole('${u.id}','${r}')" class="text-fuchsia-300">${r}</button>`).join(' ') + ` <button onclick="removeUser('${u.id}')" class="text-rose-300">Remove from clan</button>`}</td></tr>`).join('');
-85
 }
-86
 loadAdminData();
-87
 </script>
-88
 <script src="staff.js"></script>
-89
 <script src="account.js"></script>
-90
 </body>
-91
 </html>

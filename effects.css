@@ -1,0 +1,18 @@
+/* Smooth motion and purple glow, shared by every page */
+html { background: #050208; scroll-behavior: smooth; }
+body { animation: page-in .5s ease both; }
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+a, button, input, select, textarea, summary, label, .glass-card {
+  transition: box-shadow .25s ease, border-color .25s ease, background-color .25s ease, color .25s ease, transform .25s ease, filter .25s ease;
+}
+.glass-card { box-shadow: 0 0 14px rgba(147, 51, 234, .18); }
+.glass-card:hover { border-color: rgba(217, 70, 239, .7); box-shadow: 0 0 28px rgba(168, 85, 247, .45); }
+button:hover { filter: brightness(1.15); box-shadow: 0 0 18px rgba(192, 38, 211, .55); }
+button:active { transform: scale(.97); }
+input:focus, select:focus, textarea:focus, summary:hover { box-shadow: 0 0 16px rgba(168, 85, 247, .6); }
+h1, h2 { text-shadow: 0 0 14px rgba(192, 38, 211, .45); }
+#user-menu img { box-shadow: 0 0 10px rgba(217, 70, 239, .8); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

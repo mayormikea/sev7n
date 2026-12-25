@@ -9,7 +9,7 @@
   document.body.insertAdjacentHTML('beforeend', `<dialog id="acct" class="rounded-2xl p-6 w-80 bg-[#120521] text-white border border-purple-500/50">
   <form id="acct-form" class="space-y-3"><h2 class="text-xl font-bold">Edit profile</h2>
   <label class="block text-sm">Name<input name="tag" required maxlength="30" class="w-full px-3 py-2 rounded bg-black/40"></label>
-  <label class="block text-sm">Profile picture (JPG, PNG or WebP, up to 2 MB)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs mt-1"></label>
+  <label class="block text-sm">Profile picture (JPG, PNG or WebP, up to 10 MB)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs mt-1"></label>
   <p id="acct-msg" role="status" class="text-rose-300 text-sm"></p>
   <button class="w-full py-2 rounded bg-purple-600">Save</button>
   <button type="button" id="acct-cancel" class="w-full text-purple-300">Cancel</button></form></dialog>`);
@@ -39,11 +39,21 @@
   menu.querySelector('[data-edit]').onclick = () => { menu.open = false; open(); };
   document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.open = false; });
 
+  const shrink = async file => {
+    const img = await createImageBitmap(file);
+    const side = Math.min(img.width, img.height), canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 512;
+    const g = canvas.getContext('2d');
+    g.fillStyle = '#120521'; g.fillRect(0, 0, 512, 512);
+    g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 512, 512);
+    return new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.9));
+  };
+
   form.onsubmit = async e => {
     e.preventDefault();
     const tag = form.elements.tag.value.trim(), file = form.elements.photo.files[0];
     if (!tag) return msg('Enter a name.');
-    if (file && file.size > 2097152) return msg('That picture is over 2 MB.');
+    if (file && file.size > 10485760) return msg('That picture is over 10 MB.');
     msg('Saving...');
     if (tag !== p.gamer_tag) {
       const { error } = await sb.rpc('update_me', { tag, game: p.main_game });
@@ -51,7 +61,9 @@
     }
     if (file) {
       const path = `${p.id}/avatar`, bucket = sb.storage.from('avatars');
-      const up = await bucket.upload(path, file, { upsert: true, contentType: file.type });
+      let photo;
+      try { photo = await shrink(file); } catch { return msg('That file is not a readable picture.'); }
+      const up = await bucket.upload(path, photo, { upsert: true, contentType: 'image/jpeg' });
       if (up.error) return msg(up.error.message);
       const { error } = await sb.rpc('set_avatar', { url: `${bucket.getPublicUrl(path).data.publicUrl}?v=${Date.now()}` });
       if (error) return msg(error.message);
