@@ -37,6 +37,20 @@ const RELAY = [];
     text.textContent = m.body;
     row.append(who, text);
     row.dataset.id = m.id;
+    if (m.user_id === me.id) {
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'text-xs text-rose-300';
+      del.textContent = 'Delete';
+      del.onclick = async () => {
+        if (!confirm('Delete this message for everyone?')) return;
+        const { data, error } = await sb.from('chat').delete().eq('id', m.id).select();
+        if (error || !data.length) return $('chat-msg').textContent = error?.message || 'Could not delete.';
+        $('chat-msg').textContent = '';
+        row.remove();
+      };
+      row.append(del);
+    }
     const after = [...log.children].find(el => Number(el.dataset.id) > m.id);
     log.insertBefore(row, after || null);
     log.scrollTop = log.scrollHeight;
@@ -47,6 +61,7 @@ const RELAY = [];
     data.reverse().forEach(show);
   };
   sb.channel('chat-db').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat' }, e => show(e.new))
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'chat' }, e => log.querySelector(`[data-id="${Number(e.old.id)}"]`)?.remove())
     .subscribe(status => { if (status === 'SUBSCRIBED') history(); });
   history();
 
