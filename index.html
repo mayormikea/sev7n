@@ -667,7 +667,7 @@
       <p class="mt-1 text-xs text-purple-200/70 mb-5">Apply for our founding member tryouts. Be humble, play hard.</p>
       <form onsubmit="handleContactSubmit(event)" class="space-y-4">
         <input type="text" required placeholder="In-Game Name / Gamer Tag" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
-        <input type="text" required placeholder="Email or Discord Tag" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
+        <input type="email" required placeholder="Email or Discord Tag" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
         <select required class="w-full px-4 py-3 rounded-lg bg-[#120521] border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400">
           <option value="ROS Legacy">ROS Legacy Tryout</option>
           <option value="Valorant">Valorant Tryout</option>
@@ -896,23 +896,21 @@
     observer.observe(document.getElementById('about'));
 
     let lastRoster = '';
-    const builtIn = players.slice();
-    const nameKey = t => shortName(t).toUpperCase();
+    const fixedCards = players.length;
+    const fixedImages = players.map(p => p.image);
     async function loadMembers() {
       const { data, error } = await sb.from('roster').select('*').order('gamer_tag');
-      if (error) return console.error('Roster:', error.message);
-      if (JSON.stringify(data) === lastRoster) return;
+      if (error || JSON.stringify(data) === lastRoster) return;
       lastRoster = JSON.stringify(data);
-      const left = [...data];
-      // An account with the same name as a built-in card fills that card, so nobody shows twice
-      const cards = builtIn.map(card => {
-        const i = card.open ? -1 : left.findIndex(u => nameKey(u.gamer_tag) === nameKey(card.tag));
-        if (i < 0) return card;
-        const [u] = left.splice(i, 1);
-        return { ...card, image: u.avatar_url ? esc(u.avatar_url) : card.image };
+      players.splice(fixedCards); // replace old account cards so nothing is doubled
+      players.forEach((p, i) => p.image = fixedImages[i]);
+      data.forEach(u => {
+        const image = u.avatar_url ? esc(u.avatar_url) : null;
+        // An account with the same name as a fixed card (YKM) puts its photo on that card
+        const card = players.slice(0, fixedCards).find(p => !p.open && bareTag(p.tag).toUpperCase() === bareTag(u.gamer_tag).toUpperCase());
+        if (card) card.image = image || card.image;
+        else players.push({ tag: esc(u.gamer_tag), clan: esc(u.clan), name: 'Member', role: esc(u.role), game: esc(u.main_game), initials: esc(bareTag(u.gamer_tag).slice(0, 3)), image });
       });
-      left.forEach(u => cards.push({ tag: esc(u.gamer_tag), clan: esc(u.clan), name: u.role === 'User' ? 'Member' : 'Clan staff', role: esc(u.role), game: esc(u.main_game), initials: esc(shortName(u.gamer_tag).slice(0, 3).toUpperCase()), image: u.avatar_url ? esc(u.avatar_url) : null }));
-      players.splice(0, players.length, ...cards);
       renderRoster();
     }
     // New names and pictures appear without reloading the page
