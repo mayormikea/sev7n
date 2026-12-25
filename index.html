@@ -1,1885 +1,942 @@
 <!DOCTYPE html>
-2
 <html lang="en" class="scroll-smooth">
-3
 <head>
-4
   <meta charset="UTF-8" />
-5
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://tlxljqhdtphpunzeyiqf.supabase.co; object-src 'none'; base-uri 'self'">
-6
 <meta name="referrer" content="strict-origin-when-cross-origin">
-7
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-8
-
-
   <title>SEV7N GENERALS (SΞVG) — Official Esports Organization</title>
-9
 
-10
   <!-- Tailwind CSS via CDN -->
-11
   <script src="https://cdn.tailwindcss.com"></script>
-12
   <!-- Supabase JS Client -->
-13
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-14
   <script src="auth.js"></script>
-15
   <script>
-16
     tailwind.config = {
-17
       theme: {
-18
         extend: {
-19
           colors: {
-20
             void: '#050208',
-21
             abyss: '#0c0416',
-22
             royal: '#2d0a4e',
-23
             neon: '#a855f7',
-24
             electric: '#9333ea',
-25
           },
-26
           fontFamily: {
-27
             brand: ['Montserrat', 'sans-serif'],
-28
             display: ['Rajdhani', 'Orbitron', 'sans-serif'],
-29
             body: ['Inter', 'sans-serif'],
-30
           },
-31
         },
-32
       },
-33
     };
-34
   </script>
-35
 
-36
   <!-- Google Fonts: Montserrat, Rajdhani, Orbitron & Inter -->
-37
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-38
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-39
   <link
-40
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:ital,wght@0,500;0,600;1,500;1,600&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap"
-41
     rel="stylesheet"
-42
   />
-43
 
-44
   <style>
-45
     /* =========================================
-46
        BASE & CUSTOM SCROLLBAR
-47
        ========================================= */
-48
     *, *::before, *::after {
-49
       box-sizing: border-box;
-50
     }
-51
 
-52
     body {
-53
       background-color: #050208;
-54
       color: #f3ecfa;
-55
       font-family: 'Inter', sans-serif;
-56
       overflow-x: hidden;
-57
     }
-58
 
-59
     ::-webkit-scrollbar {
-60
       width: 8px;
-61
     }
-62
     ::-webkit-scrollbar-track {
-63
       background: #050208;
-64
     }
-65
     ::-webkit-scrollbar-thumb {
-66
       background: #4a1278;
-67
       border-radius: 4px;
-68
     }
-69
     ::-webkit-scrollbar-thumb:hover {
-70
       background: #9333ea;
-71
     }
-72
 
-73
     /* =========================================
-74
        HERO STAGE & NEON LIGHT STREAKS
-75
        ========================================= */
-76
     .hero-stage {
-77
       background:
-78
         radial-gradient(circle at 50% 44%, rgba(112, 26, 180, 0.28) 0%, rgba(5, 2, 8, 0) 58%),
-79
         radial-gradient(ellipse at 16% 88%, rgba(74, 18, 120, 0.65) 0%, rgba(45, 10, 78, 0.32) 40%, rgba(5, 2, 8, 0) 72%),
-80
         linear-gradient(215deg, #050208 0%, #09030f 42%, #1d0633 76%, #2d0a4e 92%, #4a1278 100%);
-81
     }
-82
 
-83
     .light-streak {
-84
       position: absolute;
-85
       pointer-events: none;
-86
       border-radius: 999px;
-87
       z-index: 1;
-88
     }
-89
 
-90
     .streak-tl-1 {
-91
       top: -10vh;
-92
       left: -10vw;
-93
       width: clamp(260px, 40vw, 600px);
-94
       height: clamp(64px, 10vw, 150px);
-95
       background: linear-gradient(
-96
         115deg,
-97
         rgba(255, 240, 255, 0.85) 0%,
-98
         rgba(168, 85, 247, 0.85) 28%,
-99
         rgba(147, 51, 234, 0.5) 55%,
-100
         transparent 100%
-101
       );
-102
       transform: rotate(-36deg) skewX(-20deg);
-103
       filter: blur(26px);
-104
       opacity: 0.78;
-105
     }
-106
 
-107
     .streak-tl-2 {
-108
       top: 26vh;
-109
       left: -14vw;
-110
       width: clamp(220px, 32vw, 460px);
-111
       height: clamp(24px, 4vw, 56px);
-112
       background: linear-gradient(
-113
         90deg,
-114
         rgba(255, 235, 255, 0.82) 0%,
-115
         rgba(168, 85, 247, 0.65) 35%,
-116
         transparent 100%
-117
       );
-118
       transform: rotate(-34deg) skewX(-28deg);
-119
       filter: blur(20px);
-120
       opacity: 0.62;
-121
     }
-122
 
-123
     .streak-br-1 {
-124
       bottom: -8vh;
-125
       right: -12vw;
-126
       width: clamp(300px, 48vw, 700px);
-127
       height: clamp(52px, 8vw, 120px);
-128
       background: linear-gradient(
-129
         90deg,
-130
         transparent 0%,
-131
         rgba(147, 51, 234, 0.4) 22%,
-132
         rgba(214, 110, 255, 0.82) 50%,
-133
         rgba(255, 245, 255, 0.9) 60%,
-134
         rgba(168, 85, 247, 0.6) 78%,
-135
         transparent 100%
-136
       );
-137
       transform: rotate(-42deg);
-138
       filter: blur(24px);
-139
       opacity: 0.8;
-140
     }
-141
 
-142
     /* =========================================
-143
        LOGO HOVER SHIMMER
-144
        ========================================= */
-145
     .logo-shimmer {
-146
       position: relative;
-147
       overflow: hidden;
-148
     }
-149
     .logo-shimmer::after {
-150
       content: '';
-151
       position: absolute;
-152
       inset: -10%;
-153
       background: linear-gradient(
-154
         115deg,
-155
         transparent 34%,
-156
         rgba(255, 255, 255, 0.25) 48%,
-157
         rgba(216, 180, 254, 0.4) 50%,
-158
         rgba(255, 255, 255, 0.14) 52%,
-159
         transparent 66%
-160
       );
-161
       transform: translateX(-130%) skewX(-18deg);
-162
       mix-blend-mode: screen;
-163
       pointer-events: none;
-164
       opacity: 0;
-165
     }
-166
     .logo-shimmer:hover::after {
-167
       opacity: 1;
-168
       animation: chromeSheen 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-169
     }
-170
     @keyframes chromeSheen {
-171
       0% { transform: translateX(-130%) skewX(-18deg); }
-172
       100% { transform: translateX(130%) skewX(-18deg); }
-173
     }
-174
 
-175
     /* =========================================
-176
        GLASSMORPHISM & CARD GLOW
-177
        ========================================= */
-178
     .glass-card {
-179
       background: rgba(16, 6, 28, 0.58);
-180
       backdrop-filter: blur(14px);
-181
       -webkit-backdrop-filter: blur(14px);
-182
       border: 1px solid rgba(168, 85, 247, 0.22);
-183
       transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-184
     }
-185
     .glass-card:hover {
-186
       border-color: rgba(168, 85, 247, 0.6);
-187
       box-shadow: 0 0 28px rgba(147, 51, 234, 0.24), inset 0 0 18px rgba(168, 85, 247, 0.08);
-188
     }
-189
 
-190
     .live-pulse {
-191
       animation: pulseLive 1.8s infinite;
-192
     }
-193
     @keyframes pulseLive {
-194
       0%, 100% { opacity: 1; }
-195
       50% { opacity: 0.4; }
-196
     }
-197
 
-198
     /* Section divider glow */
-199
     .section-divider {
-200
       height: 1px;
-201
       background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.45), transparent);
-202
     }
-203
 
-204
     /* =========================================
-205
        METALLIC PURPLE-TO-WHITE CHROME TYPOGRAPHY
-206
        ========================================= */
-207
     .sev-chrome-text {
-208
       background: linear-gradient(
-209
         180deg,
-210
         #ffffff 0%,
-211
         #f3e8ff 24%,
-212
         #d8b4fe 44%,
-213
         #a855f7 66%,
-214
         #6b21a8 86%,
-215
         #e9d5ff 100%
-216
       );
-217
       background-size: 100% 200%;
-218
       -webkit-background-clip: text;
-219
       background-clip: text;
-220
       color: transparent;
-221
       -webkit-text-fill-color: transparent;
-222
       filter: drop-shadow(0 8px 24px rgba(5, 0, 10, 0.9))
-223
               drop-shadow(0 0 36px rgba(168, 85, 247, 0.55));
-224
       animation: chromeShift 6s ease-in-out infinite alternate;
-225
     }
-226
 
-227
     @keyframes chromeShift {
-228
       0% { background-position: 0% 0%; }
-229
       100% { background-position: 0% 100%; }
-230
     }
-231
 
-232
     /* Subtle cyber-grid overlay for esports depth */
-233
     .cyber-grid {
-234
       background-image:
-235
         linear-gradient(to right, rgba(168, 85, 247, 0.055) 1px, transparent 1px),
-236
         linear-gradient(to bottom, rgba(168, 85, 247, 0.055) 1px, transparent 1px);
-237
       background-size: 56px 56px;
-238
       mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 20%, transparent 78%);
-239
       -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 20%, transparent 78%);
-240
     }
-241
 
-242
     /* Floating ambient glow orbs */
-243
     @keyframes floatOrb {
-244
       0%, 100% { transform: translate(0, 0) scale(1); }
-245
       50% { transform: translate(24px, -18px) scale(1.08); }
-246
     }
-247
     .ambient-orb {
-248
       animation: floatOrb 10s ease-in-out infinite;
-249
     }
-250
     .ambient-orb-delay {
-251
       animation: floatOrb 13s ease-in-out infinite reverse;
-252
     }
-253
 
-254
     /* Enhanced glass card hover lift */
-255
     .glass-card:hover {
-256
       transform: translateY(-4px);
-257
     }
-258
 
-259
     .sev-nav-text {
-260
       background: linear-gradient(135deg, #ffffff 0%, #e9d5ff 45%, #a855f7 100%);
-261
       -webkit-background-clip: text;
-262
       background-clip: text;
-263
       color: transparent;
-264
       -webkit-text-fill-color: transparent;
-265
       filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.4));
-266
     }
-267
   </style>
-268
 <style>
-269
     :focus-visible { outline: 2px solid #e879f9; outline-offset: 3px; }
-270
     section { scroll-margin-top: 5rem; }
-271
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto !important; } }
-272
   </style>
-273
 </head>
-274
 <body class="antialiased selection:bg-purple-600 selection:text-white">
-275
 
-276
   <!-- =========================================
-277
        1. STICKY GLASSMORPHIC NAVIGATION BAR
-278
        ========================================= -->
-279
   <header class="fixed top-0 inset-x-0 z-50 bg-[#050208]/70 backdrop-blur-lg border-b border-purple-500/20">
-280
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-281
       <!-- Pure Text Brand Wordmark -->
-282
       <a href="#home" class="flex items-center gap-3 group">
-283
         <span class="sev-nav-text font-display italic font-extrabold tracking-[0.22em] text-2xl sm:text-3xl leading-none transition-transform duration-300 group-hover:scale-105">
-284
           SΞVG
-285
         </span>
-286
         <span class="hidden sm:inline-block h-5 w-px bg-purple-500/40"></span>
-287
         <span class="hidden sm:inline-block font-brand italic font-medium tracking-[0.3em] text-xs text-purple-100/90 group-hover:text-white transition-colors">
-288
           SEV7N GENERALS
-289
         </span>
-290
       </a>
-291
 
-292
       <!-- Desktop Nav Links -->
-293
       <nav class="hidden md:flex items-center gap-8 text-sm font-medium tracking-wider uppercase text-purple-100/80">
-294
         <a href="#home" class="hover:text-purple-400 transition-colors">Home</a>
-295
         <a href="#about" class="hover:text-purple-400 transition-colors">About</a>
-296
         <a href="#roster" class="hover:text-purple-400 transition-colors">Roster</a>
-297
         <a href="#matches" class="hover:text-purple-400 transition-colors">Matches</a>
-298
         <a href="#shop" class="hover:text-purple-400 transition-colors">Shop</a>
-299
       </nav>
-300
 
-301
       <!-- CTA + Mobile Hamburger -->
-302
       <div class="flex items-center gap-3">
-303
         <!-- Auth Trigger (Desktop) -->
-304
         <a
-305
           id="nav-auth-btn"
-306
           href="login.html"
-307
           class="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-xs font-display font-bold tracking-[0.18em] uppercase bg-purple-950/40 text-purple-100 border border-purple-500/40 hover:border-purple-400 hover:bg-purple-900/40 transition-all"
-308
         >
-309
           Login
-310
         </a>
-311
 
-312
         <!-- Signed-in User Badge (Hidden until login) -->
-313
         <div id="nav-user-info" class="hidden items-center gap-2">
-314
           <a
-315
             id="nav-admin-btn"
-316
             href="admin.html"
-317
             class="hidden px-3 py-1.5 rounded-lg text-[10px] font-display font-bold uppercase tracking-widest bg-fuchsia-600/30 border border-fuchsia-400/50 text-fuchsia-200 hover:bg-fuchsia-600/50 transition-colors"
-318
           >
-319
             Admin Page
-320
           </a>
-321
           <a
-322
             id="nav-leader-btn"
-323
             href="leader.html"
-324
             class="hidden px-3 py-1.5 rounded-lg text-[10px] font-display font-bold uppercase tracking-widest bg-purple-700/35 border border-purple-400/50 text-purple-100 hover:bg-purple-700/55 transition-colors"
-325
           >
-326
             Leader Page
-327
           </a>
-328
           <a
-329
             id="nav-profile-btn"
-330
             href="member.html"
-331
             class="px-3 py-1.5 rounded-lg text-[10px] font-display font-bold uppercase tracking-widest bg-purple-600/25 border border-purple-400/40 text-purple-100 hover:bg-purple-600/45 transition-colors"
-332
           >
-333
             Member Page
-334
           </a>
-335
           <span id="nav-user-tag" class="px-3 py-1.5 rounded-lg bg-purple-600/20 border border-purple-400/40 text-xs font-display font-bold tracking-wider text-purple-200"></span>
-336
           <button
-337
             onclick="logoutUser()"
-338
             class="px-3 py-1.5 rounded-lg text-[10px] font-display font-bold uppercase tracking-widest border border-purple-500/30 text-purple-300 hover:text-white hover:border-fuchsia-400 transition-colors"
-339
           >
-340
             Logout
-341
           </button>
-342
         </div>
-343
 
-344
         <button
-345
           onclick="openContactModal()"
-346
           class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-xs font-display font-bold tracking-[0.18em] uppercase bg-gradient-to-r from-purple-700 via-purple-600 to-fuchsia-600 text-white border border-purple-400/50 shadow-[0_0_20px_rgba(168,85,247,0.35)] hover:shadow-[0_0_30px_rgba(168,85,247,0.65)] transition-all hover:-translate-y-0.5"
-347
         >
-348
           Join SΞVG
-349
         </button>
-350
 
-351
         <!-- Cart indicator badge -->
-352
         <button
-353
           onclick="showToast('Cart has ' + cartCount + ' item(s). Checkout opening soon!')"
-354
           class="relative p-2.5 rounded-lg border border-purple-500/30 bg-purple-950/30 hover:border-purple-400 transition-colors"
-355
           aria-label="Shopping Cart"
-356
         >
-357
           <svg class="w-5 h-5 text-purple-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-358
             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
-359
           </svg>
-360
           <span id="cart-badge" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-fuchsia-600 text-[10px] font-bold flex items-center justify-center text-white hidden">0</span>
-361
         </button>
-362
 
-363
         <!-- Mobile Menu Toggle -->
-364
         <button
-365
           id="mobile-menu-btn"
-366
           class="md:hidden p-2.5 rounded-lg border border-purple-500/30 bg-purple-950/30 text-purple-100"
-367
           aria-label="Toggle Menu"
-368
         >
-369
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-370
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-371
           </svg>
-372
         </button>
-373
       </div>
-374
     </div>
-375
 
-376
     <!-- Mobile Dropdown Menu -->
-377
     <div id="mobile-menu" class="hidden md:hidden border-t border-purple-500/20 bg-[#07020d]/95 backdrop-blur-xl px-6 py-5 space-y-4">
-378
       <a href="#home" class="block text-sm uppercase tracking-widest text-purple-100 hover:text-purple-400">Home</a>
-379
       <a href="#about" class="block text-sm uppercase tracking-widest text-purple-100 hover:text-purple-400">About</a>
-380
       <a href="#roster" class="block text-sm uppercase tracking-widest text-purple-100 hover:text-purple-400">Roster</a>
-381
       <a href="#matches" class="block text-sm uppercase tracking-widest text-purple-100 hover:text-purple-400">Matches</a>
-382
       <a href="#shop" class="block text-sm uppercase tracking-widest text-purple-100 hover:text-purple-400">Shop</a>
-383
       <button
-384
         id="mobile-auth-btn"
-385
         onclick="location.href='login.html';"
-386
         class="w-full py-3 rounded-lg text-xs font-display font-bold tracking-[0.2em] uppercase bg-purple-950/50 border border-purple-500/40 text-purple-100"
-387
       >
-388
         Login / Register
-389
       </button>
-390
       <button
-391
         onclick="openContactModal()"
-392
         class="w-full py-3 rounded-lg text-xs font-display font-bold tracking-[0.2em] uppercase bg-gradient-to-r from-purple-700 to-fuchsia-600 text-white"
-393
       >
-394
         Join SΞVG
-395
       </button>
-396
     </div>
-397
   </header>
-398
 
-399
   <main>
-400
     <!-- =========================================
-401
          2. FULL-SCREEN HERO SECTION
-402
          ========================================= -->
-403
     <section id="home" class="hero-stage relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
-404
       <!-- Subtle Cyber Grid Overlay -->
-405
       <div class="cyber-grid absolute inset-0 pointer-events-none z-0" aria-hidden="true"></div>
-406
 
-407
       <!-- Ambient Drifting Glow Orbs -->
-408
       <div class="ambient-orb absolute top-1/4 left-1/4 w-72 h-72 rounded-full bg-purple-600/20 blur-[110px] pointer-events-none z-0" aria-hidden="true"></div>
-409
       <div class="ambient-orb-delay absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full bg-fuchsia-600/15 blur-[120px] pointer-events-none z-0" aria-hidden="true"></div>
-410
 
-411
       <!-- Abstract Neon-Purple Light Streaks -->
-412
       <div class="light-streak streak-tl-1" aria-hidden="true"></div>
-413
       <div class="light-streak streak-tl-2" aria-hidden="true"></div>
-414
       <div class="light-streak streak-br-1" aria-hidden="true"></div>
-415
 
-416
       <!-- Giant Subtle Text Watermark -->
-417
       <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden z-0" aria-hidden="true">
-418
         <span class="font-display italic font-extrabold tracking-[0.18em] text-[clamp(8rem,26vw,22rem)] text-white/[0.025] whitespace-nowrap">
-419
           SΞVG
-420
         </span>
-421
       </div>
-422
 
-423
       <!-- Hero Content -->
-424
       <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center py-16">
-425
         <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-950/60 border border-purple-500/40 text-[11px] font-brand italic uppercase tracking-[0.32em] text-purple-200 mb-6">
-426
           <span class="w-2 h-2 rounded-full bg-fuchsia-400 live-pulse"></span>
-427
           Est. 2026 • New Rising Clan
-428
         </span>
-429
 
-430
         <h1 class="sev-chrome-text logo-shimmer font-display italic font-extrabold tracking-[0.14em] text-[clamp(4.5rem,16vw,11rem)] leading-[0.95] select-none py-2">
-431
           SΞVG
-432
         </h1>
-433
 
-434
         <p class="mt-3 font-brand italic font-medium uppercase tracking-[0.42em] pl-[0.42em] text-sm sm:text-lg md:text-xl text-purple-100/95">
-435
           SEV7N GENERALS
-436
         </p>
-437
 
-438
         <div class="mt-5 flex items-center justify-center gap-3">
-439
           <span class="h-px w-8 sm:w-12 bg-gradient-to-r from-transparent to-fuchsia-400/70"></span>
-440
           <p class="font-brand italic uppercase tracking-[0.35em] pl-[0.35em] text-xs sm:text-sm text-fuchsia-300 drop-shadow-[0_0_12px_rgba(232,121,249,0.55)]">
-441
             “BE HUMBLE”
-442
           </p>
-443
           <span class="h-px w-8 sm:w-12 bg-gradient-to-l from-transparent to-fuchsia-400/70"></span>
-444
         </div>
-445
 
-446
         <p class="mt-6 max-w-xl mx-auto text-sm sm:text-base text-purple-200/75 leading-relaxed">
-447
           A brand-new competitive esports clan built on discipline, respect, and teamwork. We are recruiting founding members across our divisions.
-448
         </p>
-449
 
-450
         <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-451
           <button
-452
             onclick="openContactModal()"
-453
             class="w-full sm:w-auto px-8 py-3.5 rounded-xl font-display font-bold uppercase tracking-[0.22em] text-sm bg-gradient-to-r from-purple-700 via-purple-600 to-fuchsia-600 text-white border border-purple-400/50 shadow-[0_0_24px_rgba(168,85,247,0.4)] hover:shadow-[0_0_36px_rgba(168,85,247,0.7)] transition-all hover:-translate-y-0.5"
-454
           >
-455
             Apply for Tryouts
-456
           </button>
-457
           <a
-458
         id="mobile-auth-btn"
-459
         href="login.html"
-460
         class="block text-center w-full py-3 rounded-lg text-xs font-display font-bold tracking-[0.2em] uppercase bg-purple-950/50 border border-purple-500/40 text-purple-100"
-461
       >
-462
         Login / Register
-463
       </a>
-464
         </div>
-465
       </div>
-466
     </section>
-467
 
-468
     <div class="section-divider"></div>
-469
 
-470
     <!-- =========================================
-471
          3. ABOUT / ORIGIN SECTION
-472
          ========================================= -->
-473
     <section id="about" class="relative py-24 sm:py-28 bg-[#07020e]">
-474
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-475
         <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-476
           <div>
-477
             <p class="font-brand italic uppercase tracking-[0.3em] text-xs text-fuchsia-400 mb-3">Our Origin</p>
-478
             <h2 class="font-display italic font-bold uppercase text-3xl sm:text-5xl tracking-wide text-white leading-tight">
-479
               Built From Scratch.<br />Driven By <span class="text-purple-400">Humility.</span>
-480
             </h2>
-481
             <p class="mt-6 text-purple-200/75 leading-relaxed">
-482
               <strong class="text-white">SEV7N GENERALS (SΞVG)</strong> is a newly founded esports clan starting our journey from the ground up. No ego, no shortcuts—just hungry players ready to grind, learn together, and represent our motto: <span class="italic text-purple-200 font-medium">“BE HUMBLE.”</span>
-483
             </p>
-484
             <p class="mt-4 text-purple-200/75 leading-relaxed">
-485
               Whether you're dominating in <span class="text-white">ROS Legacy</span> under <span class="text-fuchsia-300 font-semibold">SΞVG | YKM</span> or looking to lead a squad in Valorant, Mobile Legends, CS2, or Call of Duty, there's a spot waiting for dedicated teammates.
-486
             </p>
-487
           </div>
-488
 
-489
           <div class="grid grid-cols-2 gap-4 sm:gap-6">
-490
             <div class="glass-card rounded-2xl p-6 sm:p-8 text-center">
-491
               <div class="counter font-display font-bold text-4xl sm:text-5xl text-white" data-target="2026" data-suffix="">0</div>
-492
               <p class="mt-2 font-brand uppercase tracking-[0.2em] text-[11px] text-purple-300">Year Founded</p>
-493
             </div>
-494
             <div class="glass-card rounded-2xl p-6 sm:p-8 text-center">
-495
               <div class="counter font-display font-bold text-4xl sm:text-5xl text-fuchsia-400" data-target="1" data-suffix="">0</div>
-496
               <p class="mt-2 font-brand uppercase tracking-[0.2em] text-[11px] text-purple-300">Rising Clan</p>
-497
             </div>
-498
             <div class="glass-card rounded-2xl p-6 sm:p-8 text-center">
-499
               <div class="counter font-display font-bold text-4xl sm:text-5xl text-purple-300" data-target="0" data-suffix="">0</div>
-500
               <p class="mt-2 font-brand uppercase tracking-[0.2em] text-[11px] text-purple-300">Ego</p>
-501
             </div>
-502
             <div class="glass-card rounded-2xl p-6 sm:p-8 text-center">
-503
               <div class="counter font-display font-bold text-4xl sm:text-5xl text-white" data-target="100" data-suffix="%">0</div>
-504
               <p class="mt-2 font-brand uppercase tracking-[0.2em] text-[11px] text-purple-300">Dedication</p>
-505
             </div>
-506
           </div>
-507
         </div>
-508
       </div>
-509
     </section>
-510
 
-511
     <div class="section-divider"></div>
-512
 
-513
     <!-- =========================================
-514
          4. FOUNDING ROSTER SECTION
-515
          ========================================= -->
-516
     <section id="roster" class="relative py-24 sm:py-28 bg-[#050208]">
-517
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-518
         <div class="text-center max-w-2xl mx-auto mb-12">
-519
           <p class="font-brand italic uppercase tracking-[0.3em] text-xs text-fuchsia-400 mb-3">Active Divisions</p>
-520
           <h2 class="font-display italic font-bold uppercase text-3xl sm:text-5xl tracking-wide text-white">Founding Roster</h2>
-521
           <p class="mt-4 text-sm sm:text-base text-purple-200/70">
-522
             Meet our founding leaders and click any <span class="text-purple-200 font-medium">OPEN SLOT</span> card to apply for tryouts.
-523
           </p>
-524
         </div>
-525
 
-526
         <!-- Filter Tabs -->
-527
         <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-12">
-528
           <button data-filter="all" class="filter-btn px-5 py-2 rounded-full text-xs font-display font-bold uppercase tracking-[0.18em] bg-purple-600 text-white border border-purple-400/60 transition-all">All</button>
-529
           <button data-filter="ROS Legacy" class="filter-btn px-5 py-2 rounded-full text-xs font-display font-bold uppercase tracking-[0.18em] bg-purple-950/40 text-purple-200 border border-purple-500/30 hover:border-purple-400 transition-all">ROS Legacy</button>
-530
           <button data-filter="Valorant" class="filter-btn px-5 py-2 rounded-full text-xs font-display font-bold uppercase tracking-[0.18em] bg-purple-950/40 text-purple-200 border border-purple-500/30 hover:border-purple-400 transition-all">Valorant</button>
-531
           <button data-filter="Mobile Legends" class="filter-btn px-5 py-2 rounded-full text-xs font-display font-bold uppercase tracking-[0.18em] bg-purple-950/40 text-purple-200 border border-purple-500/30 hover:border-purple-400 transition-all">Mobile Legends</button>
-532
           <button data-filter="CS2" class="filter-btn px-5 py-2 rounded-full text-xs font-display font-bold uppercase tracking-[0.18em] bg-purple-950/40 text-purple-200 border border-purple-500/30 hover:border-purple-400 transition-all">CS2</button>
-533
           <button data-filter="Call of Duty" class="filter-btn px-5 py-2 rounded-full text-xs font-display font-bold uppercase tracking-[0.18em] bg-purple-950/40 text-purple-200 border border-purple-500/30 hover:border-purple-400 transition-all">Call of Duty</button>
-534
         </div>
-535
 
-536
         <!-- Roster Grid (Populated by JS) -->
-537
         <div id="roster-grid" class="space-y-12"></div>
-538
       </div>
-539
     </section>
-540
 
-541
     <div class="section-divider"></div>
-542
 
-543
     <!-- =========================================
-544
          5. BATTLE SCHEDULE & TRYOUTS
-545
          ========================================= -->
-546
     <section id="matches" class="relative py-24 sm:py-28 bg-[#07020e]">
-547
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-548
         <div class="text-center max-w-2xl mx-auto mb-12">
-549
           <p class="font-brand italic uppercase tracking-[0.3em] text-xs text-fuchsia-400 mb-3">Upcoming Events</p>
-550
           <h2 class="font-display italic font-bold uppercase text-3xl sm:text-5xl tracking-wide text-white">Scrims &amp; Tryouts</h2>
-551
         </div>
-552
 
-553
         <div class="space-y-4">
-554
           <div class="glass-card rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-555
             <div>
-556
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-fuchsia-600/20 text-fuchsia-300 border border-fuchsia-500/30 mb-2">
-557
                 <span class="w-1.5 h-1.5 rounded-full bg-fuchsia-400 live-pulse"></span> Recruiting Open
-558
               </span>
-559
               <h3 class="font-display font-bold text-xl sm:text-2xl text-white">ROS Legacy Founding Tryouts</h3>
-560
               <p class="text-xs text-purple-200/70 mt-1">Hosted by <span class="text-purple-200 font-medium">SΞVG | YKM</span> • Every Saturday, 8:00 PM PHT</p>
-561
             </div>
-562
             <button onclick="openContactModal()" class="px-5 py-2.5 rounded-lg text-xs font-display font-bold uppercase tracking-[0.18em] bg-purple-600/30 border border-purple-400/50 text-white hover:bg-purple-600/60 transition-colors">
-563
               Join Lobby
-564
             </button>
-565
           </div>
-566
 
-567
           <div class="glass-card rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-568
             <div>
-569
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-purple-600/20 text-purple-300 border border-purple-500/30 mb-2">
-570
                 Upcoming Scrim
-571
               </span>
-572
               <h3 class="font-display font-bold text-xl sm:text-2xl text-white">Community Scrim Night (All Divisions)</h3>
-573
               <p class="text-xs text-purple-200/70 mt-1">5v5 Practice Matches • Sunday, 7:00 PM PHT</p>
-574
             </div>
-575
             
-576
           </div>
-577
 
-578
           <div class="glass-card rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-579
             <div>
-580
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-purple-600/20 text-purple-300 border border-purple-500/30 mb-2">
-581
                 First Qualifier
-582
               </span>
-583
               <h3 class="font-display font-bold text-xl sm:text-2xl text-white">Rookie Clan Cup — Open Qualifier</h3>
-584
               <p class="text-xs text-purple-200/70 mt-1">Official Debut • Next Month</p>
-585
             </div>
-586
             
-587
           </div>
-588
         </div>
-589
       </div>
-590
     </section>
-591
 
-592
     <div class="section-divider"></div>
-593
 
-594
     <!-- =========================================
-595
          6. OFFICIAL ARMORY (SHOP PREVIEW)
-596
          ========================================= -->
-597
     <section id="shop" class="relative py-24 sm:py-28 bg-[#050208]">
-598
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-599
         <div class="text-center max-w-2xl mx-auto mb-12">
-600
           <p class="font-brand italic uppercase tracking-[0.3em] text-xs text-fuchsia-400 mb-3">Founding Drop</p>
-601
           <h2 class="font-display italic font-bold uppercase text-3xl sm:text-5xl tracking-wide text-white">Official Armory</h2>
-602
           <p class="mt-4 text-sm text-purple-200/70">Pre-order our first-ever founding clan gear. Limited run.</p>
-603
         </div>
-604
 
-605
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-606
           <div class="glass-card rounded-2xl p-6 flex flex-col">
-607
             <div class="h-48 rounded-xl bg-gradient-to-br from-purple-950/80 via-[#0d0418] to-fuchsia-950/50 border border-purple-500/20 flex items-center justify-center mb-5">
-608
               <span class="sev-nav-text font-display italic font-extrabold tracking-[0.2em] text-4xl">SΞVG</span>
-609
             </div>
-610
             <span class="text-[10px] font-bold uppercase tracking-widest text-fuchsia-400">Pre-Order</span>
-611
             <h3 class="mt-1 font-display font-bold text-2xl text-white">Founding Pro Jersey</h3>
-612
             <p class="text-xs text-purple-200/70 mt-1 flex-1">Custom black &amp; neon-purple breathable esports jersey with your gamer tag.</p>
-613
             <div class="mt-5 flex items-center justify-between">
-614
               <span class="font-display font-bold text-xl text-white">₱950</span>
-615
               <button onclick="addToCart('Founding Pro Jersey')" class="px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-wider bg-purple-600 text-white hover:bg-purple-500 transition-colors">
-616
                 Pre-Order
-617
               </button>
-618
             </div>
-619
           </div>
-620
 
-621
           <div class="glass-card rounded-2xl p-6 flex flex-col">
-622
             <div class="h-48 rounded-xl bg-gradient-to-br from-purple-950/80 via-[#0d0418] to-purple-900/40 border border-purple-500/20 flex items-center justify-center mb-5">
-623
               <span class="font-brand italic uppercase tracking-[0.3em] text-sm text-purple-200">BE HUMBLE</span>
-624
             </div>
-625
             <span class="text-[10px] font-bold uppercase tracking-widest text-purple-300">Coming Soon</span>
-626
             <h3 class="mt-1 font-display font-bold text-2xl text-white">SΞVG Stealth Hoodie</h3>
-627
             <p class="text-xs text-purple-200/70 mt-1 flex-1">Heavyweight matte black hoodie featuring subtle purple embroidered motto.</p>
-628
             <div class="mt-5 flex items-center justify-between">
-629
               <span class="font-display font-bold text-xl text-white">₱1,450</span>
-630
               <button onclick="addToCart('Stealth Hoodie (notify me)')" class="px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-wider border border-purple-500/40 text-purple-200 hover:border-purple-400 transition-colors">
-631
                 Notify Me
-632
               </button>
-633
             </div>
-634
           </div>
-635
 
-636
           <div class="glass-card rounded-2xl p-6 flex flex-col">
-637
             <div class="h-48 rounded-xl bg-gradient-to-br from-[#0d0418] via-purple-950/60 to-fuchsia-950/40 border border-purple-500/20 flex items-center justify-center mb-5">
-638
               <span class="font-display italic font-bold tracking-[0.2em] text-xl text-purple-200/80">SΞVG XL PAD</span>
-639
             </div>
-640
             <span class="text-[10px] font-bold uppercase tracking-widest text-fuchsia-400">Pre-Order</span>
-641
             <h3 class="mt-1 font-display font-bold text-2xl text-white">XL Control Mousepad</h3>
-642
             <p class="text-xs text-purple-200/70 mt-1 flex-1">900×400mm stitched-edge desk mat built for low-sens precision aim.</p>
-643
             <div class="mt-5 flex items-center justify-between">
-644
               <span class="font-display font-bold text-xl text-white">₱650</span>
-645
               <button onclick="addToCart('XL Control Mousepad')" class="px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-wider bg-purple-600 text-white hover:bg-purple-500 transition-colors">
-646
                 Pre-Order
-647
               </button>
-648
             </div>
-649
           </div>
-650
         </div>
-651
       </div>
-652
     </section>
-653
   </main>
-654
 
-655
   <!-- =========================================
-656
        7. FOOTER
-657
        ========================================= -->
-658
   <footer class="border-t border-purple-500/20 bg-[#040107] py-14">
-659
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-10 items-start">
-660
       <div>
-661
         <div class="sev-nav-text font-display italic font-extrabold tracking-[0.22em] text-3xl">SΞVG</div>
-662
         <p class="mt-2 font-brand italic uppercase tracking-[0.28em] text-xs text-purple-200/80">SEV7N GENERALS • BE HUMBLE</p>
-663
         <p class="mt-4 text-xs text-purple-200/50 leading-relaxed">
-664
           A rising competitive esports clan founded in 2026. Respect everyone, grind daily, stay humble.
-665
         </p>
-666
       </div>
-667
 
-668
       <div>
-669
         <h4 class="font-display font-bold uppercase tracking-[0.2em] text-sm text-white mb-4">Quick Links</h4>
-670
         <ul class="space-y-2 text-xs text-purple-200/70">
-671
           <li><a href="#home" class="hover:text-purple-400 transition-colors">Home</a></li>
-672
           <li><a href="#about" class="hover:text-purple-400 transition-colors">Origin</a></li>
-673
           <li><a href="#roster" class="hover:text-purple-400 transition-colors">Founding Roster</a></li>
-674
           <li><a href="#matches" class="hover:text-purple-400 transition-colors">Scrims &amp; Tryouts</a></li>
-675
           <li><a href="#shop" class="hover:text-purple-400 transition-colors">Armory</a></li>
-676
         </ul>
-677
       </div>
-678
 
-679
       <div>
-680
         <h4 class="font-display font-bold uppercase tracking-[0.2em] text-sm text-white mb-4">Get Clan Updates</h4>
-681
         <form onsubmit="handleNewsletter(event)" class="flex gap-2">
-682
           <input type="email" required placeholder="Your email address" class="flex-1 px-4 py-2.5 rounded-lg bg-purple-950/40 border border-purple-500/30 text-xs text-white focus:outline-none focus:border-purple-400" />
-683
           <button type="submit" class="px-4 py-2.5 rounded-lg font-display font-bold uppercase tracking-wider text-xs bg-purple-600 text-white hover:bg-purple-500 transition-colors">
-684
             Join
-685
           </button>
-686
         </form>
-687
       </div>
-688
     </div>
-689
 
-690
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 pt-6 border-t border-purple-500/15 text-center text-[11px] text-purple-200/40">
-691
       © 2026 SEV7N GENERALS (SΞVG). All rights reserved.
-692
     </div>
-693
   </footer>
-694
 
-695
   <!-- =========================================
-696
        JOIN SΞVG / TRYOUT APPLICATION MODAL
-697
        ========================================= -->
-698
   <div id="contact-modal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-699
     <div class="glass-card w-full max-w-md rounded-2xl p-6 sm:p-8 relative border-purple-400/40">
-700
       <button onclick="closeContactModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center text-purple-300 hover:text-white hover:bg-purple-900/50 text-xl leading-none transition-colors" aria-label="Close">×</button>
-701
       <button type="button" onclick="closeContactModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-purple-500/30 text-[11px] font-display font-bold uppercase tracking-[0.18em] text-purple-200 hover:text-white hover:border-purple-400 transition-colors mb-4">
-702
         ← Back
-703
       </button>
-704
       <h3 class="font-brand italic uppercase text-lg tracking-[0.2em] text-white">Join SΞVG</h3>
-705
       <p class="mt-1 text-xs text-purple-200/70 mb-5">Apply for our founding member tryouts. Be humble, play hard.</p>
-706
       <form onsubmit="handleContactSubmit(event)" class="space-y-4">
-707
         <input type="text" required placeholder="In-Game Name / Gamer Tag" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
-708
         <input type="email" required placeholder="Email or Discord Tag" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
-709
         <select required class="w-full px-4 py-3 rounded-lg bg-[#120521] border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400">
-710
           <option value="ROS Legacy">ROS Legacy Tryout</option>
-711
           <option value="Valorant">Valorant Tryout</option>
-712
           <option value="Mobile Legends">Mobile Legends Tryout</option>
-713
           <option value="CS2">CS2 Tryout</option>
-714
           <option value="Call of Duty">Call of Duty Tryout</option>
-715
         </select>
-716
         <textarea rows="3" placeholder="Tell us your rank, role, and why you want to join SΞVG..." class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400"></textarea>
-717
         <button type="submit" class="w-full py-3 rounded-lg font-display font-bold uppercase tracking-[0.2em] text-sm bg-gradient-to-r from-purple-700 to-fuchsia-600 text-white hover:opacity-95 transition-opacity">
-718
           Submit Application
-719
         </button>
-720
       </form>
-721
     </div>
-722
   </div>
-723
 
-724
   <!-- =========================================
-725
        LOGIN / REGISTER MODAL
-726
        ========================================= -->
-727
   <div id="toast" class="fixed bottom-6 right-6 z-[70] translate-y-24 opacity-0 pointer-events-none transition-all duration-300">
-728
     <div class="glass-card px-5 py-3.5 rounded-xl border-purple-400/60 shadow-[0_0_25px_rgba(168,85,247,0.4)] flex items-center gap-3">
-729
       <span class="w-2.5 h-2.5 rounded-full bg-fuchsia-400"></span>
-730
       <span id="toast-msg" class="text-sm font-medium text-white"></span>
-731
     </div>
-732
   </div>
-733
 
-734
   <!-- =========================================
-735
        INTERACTIVE JAVASCRIPT
-736
        ========================================= -->
-737
   <script>
-738
     // Mobile Menu Toggle
-739
     const mobileBtn = document.getElementById('mobile-menu-btn');
-740
     const mobileMenu = document.getElementById('mobile-menu');
-741
     mobileBtn.addEventListener('click', () => {
-742
       mobileMenu.classList.toggle('hidden');
-743
     });
-744
     mobileMenu.querySelectorAll('a').forEach(link => {
-745
       link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
-746
     });
-747
 
-748
     // Toast Helper
-749
     let toastTimer;
-750
     function showToast(message) {
-751
       const toast = document.getElementById('toast');
-752
       document.getElementById('toast-msg').textContent = message;
-753
       toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
-754
       clearTimeout(toastTimer);
-755
       toastTimer = setTimeout(() => {
-756
         toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
-757
       }, 3000);
-758
     }
-759
 
-760
     // Cart Logic
-761
     let cartCount = 0;
-762
     function addToCart(productName) {
-763
       cartCount++;
-764
       const badge = document.getElementById('cart-badge');
-765
       badge.textContent = cartCount;
-766
       badge.classList.remove('hidden');
-767
       showToast(`${productName} added to your cart!`);
-768
     }
-769
 
-770
     // Modals & Forms
-771
     function openContactModal() {
-772
       const modal = document.getElementById('contact-modal');
-773
       modal.classList.remove('hidden');
-774
       modal.classList.add('flex');
-775
     }
-776
     function closeContactModal() {
-777
       const modal = document.getElementById('contact-modal');
-778
       modal.classList.add('hidden');
-779
       modal.classList.remove('flex');
-780
     }
-781
     async function handleContactSubmit(e) {
-782
       e.preventDefault();
-783
       const [gamer_tag, contact, game, message] = [...e.target.querySelectorAll('input,select,textarea')].map(x => x.value.trim());
-784
       const { error } = await sb.from('applications').insert({ gamer_tag, contact, game, message });
-785
       if (error) return showToast('Could not send. Please try again.');
-786
       closeContactModal(); e.target.reset(); showToast('Application sent.');
-787
     }
-788
     function handleNewsletter(e) {
-789
       e.preventDefault();
-790
       e.target.reset();
-791
       showToast('Thanks for joining the SΞVG briefing!');
-792
     }
-793
 
-794
     async function showSignedIn() {
-795
       const p = await getProfile(); if (!p) return;
-796
       const show = (id, on) => { const el = document.getElementById(id); el.classList.toggle('hidden', !on); };
-797
       document.getElementById('nav-auth-btn').style.display = 'none';
-798
       show('nav-user-info', true); document.getElementById('nav-user-info').classList.add('flex');
-799
       show('nav-admin-btn', p.role === 'Admin'); show('nav-leader-btn', p.role !== 'User');
-800
       document.getElementById('nav-user-tag').textContent = p.gamer_tag;
-801
       const m = document.getElementById('mobile-auth-btn'); m.href = pageFor(p.role); m.textContent = 'My portal';
-802
     }
-803
     const logoutUser = logout;
-804
 
-805
     // Founding Roster Data & Open Tryout Slots
-806
     const players = [
-807
       { tag: 'SΞVG | YKM', clan: 'SΞVG', name: 'Division Leader', role: 'Leader — ROS Legacy', game: 'ROS Legacy', initials: 'YKM', image: 'IMG_0001.jpeg', open: false },
-808
       { tag: 'OPEN SLOT', clan: 'SΞVG', name: 'Recruiting Now', role: 'Apply for Tryout', game: 'ROS Legacy', initials: '+', open: true },
-809
       { tag: 'FOUNDER I', clan: 'SΞVG', name: 'Founding Member', role: 'Clan Leader / IGL', game: 'Valorant', initials: 'F1', open: false },
-810
       { tag: 'OPEN SLOT', clan: 'SΞVG', name: 'Recruiting Now', role: 'Apply for Tryout', game: 'Valorant', initials: '+', open: true },
-811
       { tag: 'FOUNDER II', clan: 'SΞVG', name: 'Founding Member', role: 'Jungler', game: 'Mobile Legends', initials: 'F2', open: false },
-812
       { tag: 'OPEN SLOT', clan: 'SΞVG', name: 'Recruiting Now', role: 'Apply for Tryout', game: 'Mobile Legends', initials: '+', open: true },
-813
       { tag: 'FOUNDER III', clan: 'SΞVG', name: 'Founding Member', role: 'AWPer / Anchor', game: 'CS2', initials: 'F3', open: false },
-814
       { tag: 'OPEN SLOT', clan: 'SΞVG', name: 'Recruiting Now', role: 'Apply for Tryout', game: 'CS2', initials: '+', open: true },
-815
       { tag: 'FOUNDER IV', clan: 'SΞVG', name: 'Founding Member', role: 'Slayer', game: 'Call of Duty', initials: 'F4', open: false },
-816
       { tag: 'OPEN SLOT', clan: 'SΞVG', name: 'Recruiting Now', role: 'Apply for Tryout', game: 'Call of Duty', initials: '+', open: true },
-817
     ];
-818
 
-819
     const rosterGrid = document.getElementById('roster-grid');
-820
     function createPlayerCard(p) {
-821
       return p.open ? `
-822
         <button onclick="openContactModal()" class="glass-card rounded-2xl p-6 group flex flex-col items-center text-center border-dashed border-purple-400/40 hover:border-fuchsia-400 w-full cursor-pointer">
-823
           <div class="w-24 h-24 rounded-full p-[2px] bg-purple-950/60 border-2 border-dashed border-purple-400/50 flex items-center justify-center group-hover:scale-105 group-hover:border-fuchsia-400 transition-all">
-824
             <span class="font-display font-bold text-4xl text-purple-300 group-hover:text-fuchsia-300">+</span>
-825
           </div>
-826
           <span class="mt-4 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-fuchsia-600/20 text-fuchsia-300 border border-fuchsia-500/30">
-827
             ${p.game}
-828
           </span>
-829
           <h3 class="mt-3 font-display font-bold text-2xl tracking-wider text-purple-100 group-hover:text-white transition-colors">
-830
             ${p.tag}
-831
           </h3>
-832
           <p class="text-xs text-purple-200/60">${p.name}</p>
-833
           <p class="mt-2 font-brand uppercase tracking-[0.2em] text-[11px] text-purple-300 group-hover:text-fuchsia-300">
-834
             ${p.role} →
-835
           </p>
-836
         </button>
-837
       ` : `
-838
         <div class="glass-card rounded-2xl p-6 group flex flex-col items-center text-center">
-839
           <div class="w-24 h-24 rounded-full p-[2px] bg-gradient-to-tr from-purple-700 via-fuchsia-500 to-purple-300 shadow-[0_0_20px_rgba(168,85,247,0.3)] group-hover:shadow-[0_0_32px_rgba(168,85,247,0.65)] transition-shadow">
-840
             ${p.image ? `
-841
               <img
-842
                 src="${p.image}"
-843
                 alt="${p.tag}"
-844
                 class="w-full h-full rounded-full object-cover bg-[#0b0314]"
-845
                 onerror="this.outerHTML='<div class=&quot;w-full h-full rounded-full bg-[#0b0314] flex items-center justify-center font-brand italic font-bold text-2xl tracking-widest text-purple-200&quot;>${p.initials}</div>'"
-846
               />
-847
             ` : `
-848
               <div class="w-full h-full rounded-full bg-[#0b0314] flex items-center justify-center font-brand italic font-bold text-2xl tracking-widest text-purple-200">
-849
                 ${p.initials}
-850
               </div>
-851
             `}
-852
           </div>
-853
           <span class="mt-4 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-purple-600/20 text-purple-300 border border-purple-500/30">
-854
             ${p.clan || 'SΞVG'} • ${p.game}
-855
           </span>
-856
           <h3 class="mt-3 font-display font-bold text-2xl tracking-wider text-white group-hover:text-purple-300 transition-colors">
-857
             ${p.tag}
-858
           </h3>
-859
           <p class="text-xs text-purple-200/60">${p.name}</p>
-860
           <p class="mt-2 font-brand uppercase tracking-[0.2em] text-[11px] text-fuchsia-400">
-861
             ${p.role}
-862
           </p>
-863
         </div>
-864
       `;
-865
     }
-866
 
-867
     function renderRoster(filter = 'all') {
-868
       const divisions = filter === 'all'
-869
         ? [...new Set(players.map(p => p.game))]
-870
         : [filter];
-871
 
-872
       rosterGrid.innerHTML = divisions.map(game => {
-873
         // Leaders first, then members, open slot last
-874
         const order = p => p.open ? 2 : /leader/i.test(p.role) ? 0 : 1;
-875
         const group = players.filter(p => p.game === game).sort((a, b) => order(a) - order(b));
-876
         if (!group.length) return '';
-877
         return `
-878
           <div class="space-y-6">
-879
             <div class="flex items-center gap-4">
-880
               <h3 class="font-display italic font-bold uppercase tracking-[0.2em] text-xl sm:text-2xl text-white whitespace-nowrap">
-881
                 ${game}
-882
               </h3>
-883
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-purple-950/70 text-purple-300 border border-purple-500/30 whitespace-nowrap">
-884
                 ${group.length} Slot${group.length === 1 ? '' : 's'}
-885
               </span>
-886
               <div class="h-px flex-1 bg-gradient-to-r from-purple-500/40 to-transparent"></div>
-887
             </div>
-888
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-889
               ${group.map(createPlayerCard).join('')}
-890
             </div>
-891
           </div>
-892
         `;
-893
       }).join('');
-894
     }
-895
     renderRoster();
-896
 
-897
     document.querySelectorAll('.filter-btn').forEach(btn => {
-898
       btn.addEventListener('click', () => {
-899
         document.querySelectorAll('.filter-btn').forEach(b => {
-900
           b.classList.remove('bg-purple-600', 'text-white', 'border-purple-400/60');
-901
           b.classList.add('bg-purple-950/40', 'text-purple-200', 'border-purple-500/30');
-902
         });
-903
         btn.classList.add('bg-purple-600', 'text-white', 'border-purple-400/60');
-904
         btn.classList.remove('bg-purple-950/40', 'text-purple-200', 'border-purple-500/30');
-905
         renderRoster(btn.dataset.filter);
-906
       });
-907
     });
-908
 
-909
     // Animated Stat Counters on Scroll
-910
     const counters = document.querySelectorAll('.counter');
-911
     let countersStarted = false;
-912
     const observer = new IntersectionObserver(entries => {
-913
       if (entries[0].isIntersecting && !countersStarted) {
-914
         countersStarted = true;
-915
         counters.forEach(counter => {
-916
           const target = +counter.dataset.target;
-917
           const suffix = counter.dataset.suffix || '';
-918
           const duration = 1600;
-919
           const startTime = performance.now();
-920
           function update(now) {
-921
             const progress = Math.min((now - startTime) / duration, 1);
-922
             const eased = 1 - Math.pow(1 - progress, 3);
-923
             const current = Math.floor(eased * target);
-924
             counter.textContent = current.toLocaleString() + suffix;
-925
             if (progress < 1) requestAnimationFrame(update);
-926
           }
-927
           requestAnimationFrame(update);
-928
         });
-929
       }
-930
     }, { threshold: 0.3 });
-931
     observer.observe(document.getElementById('about'));
-932
 
-933
     async function loadMembers() {
-934
       const { data } = await sb.from('roster').select('*').neq('role', 'Admin');
-935
       (data || []).forEach(u => players.push({ tag: esc(u.gamer_tag), clan: esc(u.clan), name: 'Member', role: esc(u.role), game: esc(u.main_game), initials: esc(u.gamer_tag.slice(-2)), image: u.avatar_url ? esc(u.avatar_url) : null }));
-936
       renderRoster();
-937
     }
-938
     showSignedIn(); loadMembers();
-939
   </script>
-940
 <script src="site.js"></script>
-941
 </body>
-942
 </html>

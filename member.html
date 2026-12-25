@@ -52,7 +52,7 @@ async function loadProfile() {
   const set = (id, v) => document.getElementById(id).textContent = v;
   set('member-tag', p.gamer_tag); set('stat-matches', p.matches); set('stat-wins', p.wins); set('stat-kd', p.kd_ratio);
   set('stat-rank', p.rank); set('info-clan', p.clan); set('info-game', p.main_game); set('info-role', p.approved ? p.role : 'Applicant');
-  if (!p.approved) set('info-clan', 'Not a member yet');
+  if (!p.approved) { set('info-clan', 'Not a member yet'); set('info-game', 'Apply to choose a roster'); }
   document.getElementById('stat-matches').closest('.glass-card').hidden = !p.approved;
   const form = document.getElementById('apply');
   if (form) form.closest('section').hidden = p.approved;

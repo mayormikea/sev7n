@@ -22,7 +22,9 @@ async function loadInbox() {
 }
 async function approve(userId, appId) {
   if (!confirm('Make this person an official member?')) return;
-  const { data, error } = await sb.from('profiles').update({ approved: true }).eq('id', userId).select();
+  const { data: app } = await sb.from('applications').select('game').eq('id', appId).maybeSingle();
+  const changes = GAMES.includes(app?.game) ? { approved: true, main_game: app.game } : { approved: true };
+  const { data, error } = await sb.from('profiles').update(changes).eq('id', userId).select();
   if (error || !data.length) return alert(error?.message || 'Could not approve.');
   await sb.from('applications').delete().eq('id', appId);
   loadInbox(); (window.loadRoster || window.loadAdminData)();
@@ -65,7 +67,7 @@ const source = document.querySelector('tbody'), mainTable = source.closest('tabl
 const groups = document.createElement('div');
 mainTable.parentElement.after(groups);
 mainTable.parentElement.hidden = true;
-const gameOf = r => r.cells[2].querySelector('select')?.value ?? r.cells[2].textContent.trim();
+const gameOf = r => r.cells[3].textContent.trim() === 'Admin' ? 'Admins' : r.cells[2].querySelector('select')?.value ?? r.cells[2].textContent.trim();
 const hideEmptyGroups = () => {
   const searching = document.getElementById('search').value;
   [...groups.children].forEach(s => s.hidden = !!searching && !s.querySelector('tbody tr:not([hidden])'));
@@ -73,8 +75,9 @@ const hideEmptyGroups = () => {
 function groupRows() {
   const rows = [...source.rows]; if (!rows.length) return;
   groups.innerHTML = '';
-  GAMES.forEach(game => {
+  [...GAMES, 'Admins'].forEach(game => {
     const list = rows.filter(r => gameOf(r) === game);
+    if (game === 'Admins' && !list.length) return;
     const section = document.createElement('div');
     section.innerHTML = `<h3 class="font-display font-bold uppercase tracking-widest text-fuchsia-300 px-4 pt-5 pb-2">${game} (${list.length})</h3><div class="overflow-x-auto"></div>`;
     const table = mainTable.cloneNode(true), body = table.querySelector('tbody');
