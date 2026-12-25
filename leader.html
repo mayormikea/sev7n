@@ -1,153 +1,76 @@
 <!DOCTYPE html>
-2
 <html lang="en">
-3
 <head>
-4
   <meta charset="UTF-8" />
-5
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://tlxljqhdtphpunzeyiqf.supabase.co; object-src 'none'; base-uri 'self'">
-6
-
-
 <meta name="referrer" content="strict-origin-when-cross-origin">
-7
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-8
   <title>SEV7N GENERALS (SΞVG) — Clan Leader Portal</title>
-9
   <script src="https://cdn.tailwindcss.com"></script>
-10
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-11
   <script src="auth.js"></script>
-12
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
-13
   <style>
-14
     body { background: #050208; color: #f3ecfa; font-family: 'Inter', sans-serif; }
-15
     .font-display { font-family: 'Rajdhani', sans-serif; }
-16
     .glass-card { background: rgba(16, 6, 28, 0.72); border: 1px solid rgba(168, 85, 247, 0.35); }
-17
   </style>
-18
 </head>
-19
 <body class="min-h-screen p-4 sm:p-8">
-20
   <div class="max-w-4xl mx-auto space-y-6">
-21
     <header class="flex flex-wrap items-center justify-between gap-4 border-b border-purple-500/25 pb-4">
-22
       <div>
-23
         <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-purple-600/25 text-purple-200 border border-purple-400/40">Leader Portal</span>
-24
         <h1 id="leader-tag" class="mt-2 font-display italic font-bold uppercase text-3xl text-white">SΞVG Division Lead</h1>
-25
       </div>
-26
       <div class="flex flex-wrap gap-2">
-27
         <a href="index.html" class="px-3.5 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Landing</a>
-28
         <a href="member.html" class="px-3.5 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Member</a>
-29
         <button onclick="logout()" class="px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest bg-purple-600 text-white">Logout</button>
-30
       </div>
-31
     </header>
-32
 
-33
     <div class="glass-card rounded-2xl overflow-hidden">
-34
       <div class="px-5 py-4 border-b border-purple-500/20">
-35
         <h2 class="font-display font-bold uppercase tracking-widest text-sm text-white">Roster Division Assignment</h2>
-36
       </div>
-37
       <div class="overflow-x-auto">
-38
         <table class="w-full text-left text-xs">
-39
           <thead class="bg-purple-950/60 text-purple-300 uppercase text-[10px]">
-40
             <tr>
-41
               <th class="px-4 py-3">Member</th>
-42
               <th class="px-4 py-3">Clan</th>
-43
               <th class="px-4 py-3">Division Game</th>
-44
               <th class="px-4 py-3">Rank and stats</th>
-45
             </tr>
-46
           </thead>
-47
           <tbody id="leader-rows" class="divide-y divide-purple-500/15"></tbody>
-48
         </table>
-49
       </div>
-50
     </div>
-51
   </div>
-52
 
-53
   <script>
-54
 async function updateDivision(id, main_game) {
-55
   const { error } = await sb.from('profiles').update({ main_game }).eq('id', id);
-56
   if (error) alert(error.message);
-57
   loadRoster();
-58
 }
-59
 async function saveStat(id, key, input) {
-60
   const { error } = await sb.from('profiles').update({ [key]: input.value }).eq('id', id);
-61
   input.style.outline = '2px solid ' + (error ? '#fda4af' : '#86efac');
-62
   if (error) alert(error.message);
-63
 }
-64
 async function loadRoster() {
-65
   const me = await requireRole('Leader','Admin'); if (!me) return;
-66
   document.getElementById('leader-tag').textContent = me.gamer_tag;
-67
   const { data } = await sb.from('profiles').select('*').eq('approved', true).order('gamer_tag');
-68
   document.getElementById('leader-rows').innerHTML = (data || []).map(u => `<tr><td class="px-4 py-3 text-white">${esc(u.gamer_tag)}</td><td class="px-4 py-3">${esc(u.clan)}</td>
-69
     <td class="px-4 py-3"><select onchange="updateDivision('${u.id}', this.value)" class="px-2 py-1 rounded bg-[#120521] text-white">${GAMES.map(g => `<option ${u.main_game === g ? 'selected' : ''}>${g}</option>`).join('')}</select></td>
-70
     <td class="px-4 py-3">${['rank','matches','wins','kd_ratio'].map(k => `<label class="inline-block mr-2 text-purple-300">${k.replace('_ratio','')}<input class="block w-20 px-2 py-1 rounded bg-[#120521] text-white" ${k === 'rank' ? '' : 'type="number" min="0" step="any"'} value="${esc(u[k])}" onchange="saveStat('${u.id}','${k}',this)"></label>`).join('')}</td></tr>`).join('');
-71
 }
-72
 loadRoster();
-73
 </script>
-74
 <script src="staff.js"></script>
-75
 </body>
-76
 </html>
