@@ -2,12 +2,12 @@
 2
 const box = document.querySelector('body > div');
 3
+
+
 box.insertAdjacentHTML('beforeend', `<section class="glass-card rounded-2xl p-5">
 4
   <h2 class="font-display font-bold text-xl text-white mb-3">Tryout applications</h2><div id="inbox" class="space-y-3 text-sm"></div></section>`);
 5
-
-
 document.querySelector('table').parentElement.insertAdjacentHTML('beforebegin',
 6
   `<div class="p-3"><input id="search" type="search" placeholder="Search members" aria-label="Search members" class="w-full px-3 py-2 rounded-lg bg-[#120521] border border-purple-500/30 text-sm text-white"></div>`);
