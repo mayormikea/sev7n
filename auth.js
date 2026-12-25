@@ -2,9 +2,6 @@ const sb = window.supabase.createClient('https://tlxljqhdtphpunzeyiqf.supabase.c
 const GAMES = ['ROS Legacy','Valorant','Mobile Legends','CS2','Call of Duty'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const pageFor = r => r === 'Admin' ? 'admin.html' : r === 'Leader' ? 'leader.html' : 'member.html';
-// Clan tag added to every name: type "YKM", get "SΞVG | YKM"
-const bareTag = s => String(s ?? '').replace(/^\s*S[ΞE]VG\s*\|\s*/i, '').trim();
-const clanTag = s => `SΞVG | ${bareTag(s)}`;
 async function getProfile() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return null;

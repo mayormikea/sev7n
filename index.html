@@ -897,20 +897,12 @@
 
     let lastRoster = '';
     const fixedCards = players.length;
-    const fixedImages = players.map(p => p.image);
     async function loadMembers() {
-      const { data, error } = await sb.from('roster').select('*').order('gamer_tag');
+      const { data, error } = await sb.from('roster').select('*').neq('role', 'Admin').order('gamer_tag');
       if (error || JSON.stringify(data) === lastRoster) return;
       lastRoster = JSON.stringify(data);
       players.splice(fixedCards); // replace old account cards so nothing is doubled
-      players.forEach((p, i) => p.image = fixedImages[i]);
-      data.forEach(u => {
-        const image = u.avatar_url ? esc(u.avatar_url) : null;
-        // An account with the same name as a fixed card (YKM) puts its photo on that card
-        const card = players.slice(0, fixedCards).find(p => !p.open && bareTag(p.tag).toUpperCase() === bareTag(u.gamer_tag).toUpperCase());
-        if (card) card.image = image || card.image;
-        else players.push({ tag: esc(u.gamer_tag), clan: esc(u.clan), name: 'Member', role: esc(u.role), game: esc(u.main_game), initials: esc(bareTag(u.gamer_tag).slice(0, 3)), image });
-      });
+      data.forEach(u => players.push({ tag: esc(u.gamer_tag), clan: esc(u.clan), name: 'Member', role: esc(u.role), game: esc(u.main_game), initials: esc(u.gamer_tag.slice(-2)), image: u.avatar_url ? esc(u.avatar_url) : null }));
       renderRoster();
     }
     // New names and pictures appear without reloading the page

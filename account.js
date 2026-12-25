@@ -8,14 +8,14 @@
 
   document.body.insertAdjacentHTML('beforeend', `<dialog id="acct" class="rounded-2xl p-6 w-80 bg-[#120521] text-white border border-purple-500/50">
   <form id="acct-form" class="space-y-3"><h2 class="text-xl font-bold">Edit profile</h2>
-  <label class="block text-sm">Name (SΞVG | is added for you)<input name="tag" required maxlength="30" class="w-full px-3 py-2 rounded bg-black/40"></label>
+  <label class="block text-sm">Name<input name="tag" required maxlength="30" class="w-full px-3 py-2 rounded bg-black/40"></label>
   <label class="block text-sm">Profile picture (JPG, PNG or WebP, up to 10 MB)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs mt-1"></label>
   <p id="acct-msg" role="status" class="text-rose-300 text-sm"></p>
   <button class="w-full py-2 rounded bg-purple-600">Save</button>
   <button type="button" id="acct-cancel" class="w-full text-purple-300">Cancel</button></form></dialog>`);
   const dialog = document.getElementById('acct'), form = document.getElementById('acct-form');
   const msg = t => document.getElementById('acct-msg').textContent = t;
-  const open = () => { form.reset(); form.elements.tag.value = bareTag(p.gamer_tag); msg(''); dialog.showModal(); };
+  const open = () => { form.reset(); form.elements.tag.value = p.gamer_tag; msg(''); dialog.showModal(); };
   document.getElementById('acct-cancel').onclick = () => dialog.close();
 
   let menu = document.getElementById('user-menu'); // landing page already has one
@@ -51,8 +51,8 @@
 
   form.onsubmit = async e => {
     e.preventDefault();
-    const name = bareTag(form.elements.tag.value), tag = clanTag(name), file = form.elements.photo.files[0];
-    if (!name) return msg('Enter a name.');
+    const tag = form.elements.tag.value.trim(), file = form.elements.photo.files[0];
+    if (!tag) return msg('Enter a name.');
     if (file && file.size > 10485760) return msg('That picture is over 10 MB.');
     msg('Saving...');
     if (tag !== p.gamer_tag) {

@@ -59,10 +59,7 @@
     <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4 hidden">
       <h1 class="font-display italic font-bold uppercase text-2xl text-white">Create SΞVG Account</h1>
       <p class="text-xs text-purple-200/70">Create an account, then apply to become an official SΞVG member.</p>
-      <div class="flex items-center rounded-lg bg-purple-950/40 border border-purple-500/30 focus-within:border-purple-400">
-        <span class="pl-4 pr-2 text-sm font-bold text-fuchsia-300 whitespace-nowrap">SΞVG |</span>
-        <input id="reg-tag" type="text" required maxlength="30" placeholder="Your name (e.g. YKM)" aria-label="Your name, added after SΞVG |" class="w-full min-w-0 pr-4 py-3 bg-transparent text-sm text-white focus:outline-none" />
-      </div>
+      <input id="reg-tag" type="text" required placeholder="Gamer Tag (e.g. SΞVG | ACE)" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
       <input id="reg-email" type="email" required placeholder="Gmail address" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
       <input id="reg-password" type="password" required minlength="8" placeholder="Password (min. 8 chars)" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
       <button id="reg-submit" type="submit" class="w-full py-3 rounded-lg font-display font-bold uppercase tracking-widest text-sm bg-gradient-to-r from-purple-700 to-fuchsia-600 text-white hover:opacity-95">
@@ -100,10 +97,9 @@ async function forgot() {
 async function handleRegister(e) {
   e.preventDefault();
   if (!/@gmail\.com$/i.test(val('reg-email'))) return setStatus('Please use a Gmail address.', true);
-  if (!bareTag(val('reg-tag'))) return setStatus('Type your name.', true);
   setStatus('Creating account...');
   const { data, error } = await sb.auth.signUp({ email: val('reg-email'), password: document.getElementById('reg-password').value,
-    options: { data: { gamer_tag: clanTag(val('reg-tag')) } } });
+    options: { data: { gamer_tag: val('reg-tag') } } });
   if (error) return setStatus(/already registered/i.test(error.message) ? 'That Gmail already has an account. Please log in.' : /database error/i.test(error.message) ? 'That Gmail or gamer tag is already used. Try logging in.' : error.message, true);
   if (data.user?.identities?.length === 0) return setStatus('That Gmail already has an account. Please log in.', true);
   if (!data.session) return setStatus('Account created. Try logging in.');
