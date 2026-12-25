@@ -10,6 +10,8 @@
 6
 <meta name="referrer" content="strict-origin-when-cross-origin">
 7
+
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 8
   <title>SEV7N GENERALS (SΞVG) — Clan Leader Portal</title>
@@ -22,8 +24,6 @@
 12
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
 13
-
-
   <style>
 14
     body { background: #050208; color: #f3ecfa; font-family: 'Inter', sans-serif; }
@@ -132,7 +132,7 @@ async function loadRoster() {
 66
   document.getElementById('leader-tag').textContent = me.gamer_tag;
 67
-  const { data } = await sb.from('profiles').select('*').order('gamer_tag');
+  const { data } = await sb.from('profiles').select('*').eq('approved', true).order('gamer_tag');
 68
   document.getElementById('leader-rows').innerHTML = (data || []).map(u => `<tr><td class="px-4 py-3 text-white">${esc(u.gamer_tag)}</td><td class="px-4 py-3">${esc(u.clan)}</td>
 69
