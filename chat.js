@@ -83,6 +83,36 @@ const RELAY = [];
     #ch .bar button{width:48px}
     #ch .bar #call-leave{width:60px}
   }
+  #ch.full{position:fixed;inset:0;left:0;transform:none;width:100%;height:100vh;height:100dvh;z-index:100;border:0;border-radius:0;margin:0}
+  #ch.full>:not(#call):not(#chat-msg){display:none}
+  #ch.full #chat-msg{position:absolute;top:8px;left:8px;z-index:3;background:#000c;border-radius:6px;padding:6px 10px}
+  #ch.full #call{flex:1;max-height:none;min-height:0;display:flex;flex-direction:column;background:#202124;padding:12px;overflow:hidden}
+  #tiles{flex:1;min-height:0;overflow-y:auto;display:grid;gap:12px;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));grid-auto-rows:minmax(130px,1fr)}
+  .tile,.tile.live{width:auto;height:auto;background:#3c4043;border:3px solid transparent;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .tile.talk{border-color:#8ab4f8}
+  .tile .face{width:96px;height:96px;font-size:40px;border:0}
+  .tile video,.tile.talk video{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}
+  .tile small{left:12px;right:12px;bottom:8px;text-align:left;font-size:13px;font-weight:600;color:#fff;text-shadow:0 1px 3px #000}
+  .tile i{top:8px;right:8px;bottom:auto;background:#2028;width:30px;height:30px;line-height:30px;text-align:center}
+  #ch .tile i svg{width:17px;height:17px}
+  .tile .heart{position:absolute;left:65%;top:45%;color:#ff2d6f;font-size:34px;animation:rise 1.5s ease-out forwards}
+  @keyframes rise{to{transform:translateY(-70px) scale(1.4);opacity:0}}
+  .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:12px;font-size:14px;color:#fff}
+  .foot .bar{margin:0;flex-wrap:wrap}
+  #ch .bar button{width:44px;height:44px;border-radius:50%;background:#3c4043}
+  #ch .bar button.off{background:#ea4335}
+  #ch .bar button.used{background:#8ab4f8;color:#202124}
+  #ch .bar #call-leave{width:64px;border-radius:99px;background:#ea4335}
+  #ch .side-btn{width:auto;display:flex;align-items:center;gap:6px;padding:8px}
+  @media (max-width:700px){
+    #tiles{grid-template-columns:repeat(var(--phone,2),minmax(0,1fr));gap:8px}
+    .tile .face{width:64px;height:64px;font-size:28px}
+    .foot{justify-content:center}
+    .foot>span{display:none}
+    #ch .bar{gap:5px}
+    #ch .bar button{width:40px;height:40px}
+    #ch .bar #call-leave{width:52px}
+  }
   </style>`);
 
   const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -92,14 +122,18 @@ const RELAY = [];
     mic: 'M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3',
     deaf: 'M4 14v-2a8 8 0 0116 0v2M4 14h3v5H4zM17 14h3v5h-3z',
     screen: 'M3 4h18v12H3zM8 20h8M12 16v4',
+    micoff: 'M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3M4 4l16 16',
+    heart: 'M12 20S4 15 4 9a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z', chat: 'M4 5h16v11H9l-5 4z',
     plus: 'M12 5v14M5 12h14', send: 'M4 12l16-8-6 16-3-6z'
   };
   const button = (id, name, label, extra = '') => `<button type="button" id="${id}" aria-label="${label}" title="${label}" ${extra}>${icon(I[name])}</button>`;
 
   document.querySelector('body > div').insertAdjacentHTML('beforeend', `<section id="ch">
-    <div class="top">${button('top-call', 'call', 'Voice call')}${button('video-call', 'cam', 'Video call')}</div>
+    <div class="top">${button('back', 'call', 'Return to call', 'hidden')}${button('top-call', 'call', 'Voice call')}${button('video-call', 'cam', 'Video call')}</div>
     <div id="call" hidden><div id="tiles"></div><button type="button" id="call-hear" hidden>Tap to hear</button>
-      <div class="bar">${button('call-mute', 'mic', 'Mute')}${button('call-deaf', 'deaf', 'Deafen')}${button('cam', 'cam', 'Camera')}${button('screen', 'screen', 'Share screen')}${button('call-leave', 'call', 'Leave call')}</div></div>
+      <div class="foot"><span><span id="clock"></span> | ${esc(me.main_game)}</span>
+        <div class="bar">${button('call-mute', 'mic', 'Mute')}${button('cam', 'cam', 'Camera')}${button('screen', 'screen', 'Share screen')}${button('heart', 'heart', 'Send a heart')}${button('call-deaf', 'deaf', 'Deafen')}${button('call-leave', 'call', 'Leave call')}</div>
+        <button type="button" id="to-chat" class="side-btn" aria-label="Open chat">${icon(I.chat)}<b id="people">1</b></button></div></div>
     <p id="call-info" role="status"></p>
     <div id="chat-log"></div>
     <p id="chat-msg" role="status"></p>
@@ -232,6 +266,21 @@ const RELAY = [];
     ctx.createMediaStreamSource(stream).connect(a);
     meters.set(id, a);
   };
+  const pop = id => {
+    const h = el('span', 'heart', '❤');
+    $('tiles').querySelector(`[data-peer="${CSS.escape(id)}"]`)?.append(h);
+    setTimeout(() => h.remove(), 1500);
+  };
+  let lastHeart = 0;
+  $('heart').onclick = () => {
+    if (!channel || Date.now() - lastHeart < 700) return;
+    lastHeart = Date.now();
+    channel.send({ type: 'broadcast', event: 'heart', payload: { from: myId } });
+    pop(myId);
+  };
+  const showCall = on => { $('call').hidden = !on; $('ch').classList.toggle('full', on); $('back').hidden = on; };
+  $('to-chat').onclick = () => showCall(false);
+  $('back').onclick = () => showCall(true);
   const talking = () => meters.forEach((a, id) => {
     const d = new Uint8Array(a.fftSize); a.getByteTimeDomainData(d);
     const loud = d.some(v => Math.abs(v - 128) > 8) && !(id === myId && muted);
@@ -248,10 +297,14 @@ const RELAY = [];
         tile.classList.add('live');
         tile.append(Object.assign(el('video'), { autoplay: true, muted: true, playsInline: true, srcObject: stream }));
       } else tile.append(face(p.name, p.avatar));
-      if (p.muted) tile.append(el('i', '', '🔇'));
+      if (p.muted) tile.append(Object.assign(el('i'), { innerHTML: icon(I.micoff) }));
       tile.append(el('small', '', `${p.name}${state && state !== 'connected' ? ' (connecting)' : ''}`));
       return tile;
     }));
+    const n = people.length;
+    $('tiles').style.setProperty('--cols', n < 2 ? 1 : n < 5 ? 2 : 3);
+    $('tiles').style.setProperty('--phone', n < 3 ? 1 : 2);
+    $('people').textContent = n;
   };
   const hear = () => peers.forEach(p => p.audio.play().then(() => $('call-hear').hidden = true).catch(() => {}));
   const offer = async (id, iceRestart) => {
@@ -339,7 +392,7 @@ const RELAY = [];
     $('call-deaf').setAttribute('aria-label', deaf ? 'Undeafen' : 'Deafen');
   };
   const controls = on => {
-    $('call').hidden = !on;
+    showCall(on); $('back').hidden = true;
     $('top-call').hidden = $('video-call').hidden = on;
   };
   const busy = on => $('top-call').disabled = $('video-call').disabled = on;
@@ -362,11 +415,15 @@ const RELAY = [];
     await sb.realtime.setAuth();
     channel = sb.channel(`voice:${me.main_game}`, { config: { private: true, presence: { key: myId } } });
     channel.on('broadcast', { event: 'signal' }, e => handle(e.payload))
+      .on('broadcast', { event: 'heart' }, e => pop(e.payload.from))
       .on('presence', { event: 'sync' }, () => channel && sync())
       .subscribe(async status => {
         if (status === 'SUBSCRIBED') {
           controls(true);
-          timer = setInterval(talking, 100);
+          timer = setInterval(() => {
+            talking();
+            $('clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          }, 100);
           await track();
           $('call-info').textContent = '';
           if (wantCamera) $('cam').click();
