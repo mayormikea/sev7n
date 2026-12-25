@@ -1,65 +1,139 @@
 <!DOCTYPE html>
+2
 <html lang="en">
+3
 <head>
+4
   <meta charset="UTF-8" />
+5
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://tlxljqhdtphpunzeyiqf.supabase.co; object-src 'none'; base-uri 'self'">
+6
 <meta name="referrer" content="strict-origin-when-cross-origin">
+7
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+8
   <title>SEV7N GENERALS (SΞVG) — Clan Member Page</title>
+9
   <script src="https://cdn.tailwindcss.com"></script>
+10
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+11
   <script src="auth.js"></script>
+12
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+13
   <style>
+14
     body { background: #050208; color: #f3ecfa; font-family: 'Inter', sans-serif; }
+15
+
+
     .font-display { font-family: 'Rajdhani', sans-serif; }
+16
     .glass-card { background: rgba(16, 6, 28, 0.72); border: 1px solid rgba(168, 85, 247, 0.35); }
+17
   </style>
+18
 </head>
+19
 <body class="min-h-screen p-4 sm:p-8">
+20
   <div class="max-w-3xl mx-auto space-y-6">
+21
     <div class="flex items-center justify-between border-b border-purple-500/25 pb-4">
+22
       <div>
+23
         <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-purple-600/25 text-purple-200 border border-purple-400/40">Member Portal</span>
+24
         <h1 id="member-tag" class="mt-2 font-display italic font-bold uppercase text-3xl text-white">SΞVG Member</h1>
+25
       </div>
+26
       <div class="flex gap-2">
+27
         <a id="nav-landing" href="index.html" class="hidden px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Landing Page</a>
+28
         <a id="nav-leader" href="leader.html" class="hidden px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Leader</a>
+29
         <a id="nav-admin" href="admin.html" class="hidden px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-fuchsia-500/40 text-fuchsia-200">Admin</a>
+30
         <button onclick="logout()" class="px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest bg-purple-600 text-white">Logout</button>
+31
       </div>
+32
     </div>
+33
 
+34
     <div class="glass-card rounded-2xl p-6 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+35
       <div><div id="stat-matches" class="font-display font-bold text-3xl text-white">0</div><div class="text-[10px] uppercase tracking-widest text-purple-300">Matches</div></div>
+36
       <div><div id="stat-wins" class="font-display font-bold text-3xl text-fuchsia-400">0</div><div class="text-[10px] uppercase tracking-widest text-purple-300">Wins</div></div>
+37
       <div><div id="stat-kd" class="font-display font-bold text-3xl text-purple-200">0.00</div><div class="text-[10px] uppercase tracking-widest text-purple-300">K/D</div></div>
+38
       <div><div id="stat-rank" class="font-display font-bold text-2xl text-white">Rookie I</div><div class="text-[10px] uppercase tracking-widest text-purple-300">Rank</div></div>
+39
     </div>
+40
 
+41
     <div class="glass-card rounded-2xl p-6 space-y-2 text-sm">
+42
       <div class="flex justify-between"><span class="text-purple-300">Clan</span><span id="info-clan" class="font-semibold">SΞVG</span></div>
+43
       <div class="flex justify-between"><span class="text-purple-300">Division Game</span><span id="info-game" class="font-semibold">ROS Legacy</span></div>
+44
       <div class="flex justify-between"><span class="text-purple-300">Role</span><span id="info-role" class="font-semibold">User</span></div>
+45
     </div>
+46
   </div>
+47
 
+48
   <button onclick="editProfile()" class="max-w-3xl mx-auto block mt-4 px-4 py-2 rounded-lg bg-purple-600 text-white">Edit profile</button>
+49
   <script>
+50
 async function loadProfile() {
+51
   const p = await requireRole(); if (!p) return;
+52
   const set = (id, v) => document.getElementById(id).textContent = v;
+53
   set('member-tag', p.gamer_tag); set('stat-matches', p.matches); set('stat-wins', p.wins); set('stat-kd', p.kd_ratio);
-  set('stat-rank', p.rank); set('info-clan', p.clan); set('info-game', p.main_game); set('info-role', p.role);
+54
+  set('stat-rank', p.rank); set('info-clan', p.clan); set('info-game', p.main_game); set('info-role', p.approved ? p.role : 'Applicant');
+55
+  if (!p.approved) set('info-clan', 'Not a member yet');
+56
+  document.getElementById('stat-matches').closest('.glass-card').hidden = !p.approved;
+57
+  const form = document.getElementById('apply');
+58
+  if (form) form.closest('section').hidden = p.approved;
+59
   document.getElementById('nav-landing').classList.remove('hidden');
+60
   document.getElementById('nav-leader').classList.toggle('hidden', p.role === 'User');
+61
   document.getElementById('nav-admin').classList.toggle('hidden', p.role !== 'Admin');
+62
 }
+63
 loadProfile(); setInterval(loadProfile, 15000);
+64
 </script>
+65
 <script src="avatar.js"></script>
+66
 <script src="profile.js"></script>
+67
 <script src="apply.js"></script>
+68
 </body>
+69
 </html>
