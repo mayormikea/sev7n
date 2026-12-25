@@ -109,7 +109,7 @@ loadPending(); setInterval(loadPending, 30000);
 // Choose who appears on the landing page roster
 box.insertAdjacentHTML('beforeend', `<section class="glass-card rounded-2xl p-5 text-sm"><h2 class="font-display font-bold text-xl text-white mb-3">Show on landing page</h2><div id="shown"></div></section>`);
 async function loadShown() {
-  const { data, error } = await sb.from('profiles').select('id, gamer_tag, main_game, show_on_roster').eq('approved', true).neq('role', 'Admin').order('gamer_tag');
+  const { data, error } = await sb.from('profiles').select('id, gamer_tag, main_game, show_on_roster').eq('approved', true).order('gamer_tag');
   document.getElementById('shown').innerHTML = error ? 'Could not load. Run the show_on_roster SQL first.' : data.map(u => `<label class="flex items-center gap-3 py-2"><input type="checkbox" ${u.show_on_roster ? 'checked' : ''} onchange="setShown('${u.id}', this)"><span>${esc(u.gamer_tag)} (${esc(u.main_game)})</span></label>`).join('') || 'No members yet.';
 }
 async function setShown(id, input) {

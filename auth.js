@@ -1,5 +1,7 @@
 const sb = window.supabase.createClient('https://tlxljqhdtphpunzeyiqf.supabase.co','sb_publishable_tBxZjoti6C9OYbD9GqN-kA_K9bmv5dE');
 const GAMES = ['ROS Legacy','Valorant','Mobile Legends','CS2','Call of Duty'];
+const PREFIX = 'SΞVG | ';
+const shortName = s => String(s ?? '').replace(/^\s*S[ΞE]VG\s*\|\s*/i, '').trim();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const pageFor = r => r === 'Admin' ? 'admin.html' : r === 'Leader' ? 'leader.html' : 'member.html';
 async function getProfile() {
