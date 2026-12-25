@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://tlxljqhdtphpunzeyiqf.supabase.co; object-src 'none'; base-uri 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SEV7N GENERALS (SΞVG) — Official Esports Organization</title>
 
   <!-- Tailwind CSS via CDN -->
@@ -405,49 +405,27 @@
       </div>
 
       <!-- Hero Content -->
-      <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center py-16">
-        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-950/60 border border-purple-500/40 text-[11px] font-brand italic uppercase tracking-[0.32em] text-purple-200 mb-6">
-          <span class="w-2 h-2 rounded-full bg-fuchsia-400 live-pulse"></span>
-          Est. 2026 • New Rising Clan
-        </span>
-
-        <h1 class="sev-chrome-text logo-shimmer font-display italic font-extrabold tracking-[0.14em] text-[clamp(4.5rem,16vw,11rem)] leading-[0.95] select-none py-2">
-          SΞVG
-        </h1>
-
-        <p class="mt-3 font-brand italic font-medium uppercase tracking-[0.42em] pl-[0.42em] text-sm sm:text-lg md:text-xl text-purple-100/95">
-          SEV7N GENERALS
-        </p>
-
-        <div class="mt-5 flex items-center justify-center gap-3">
-          <span class="h-px w-8 sm:w-12 bg-gradient-to-r from-transparent to-fuchsia-400/70"></span>
-          <p class="font-brand italic uppercase tracking-[0.35em] pl-[0.35em] text-xs sm:text-sm text-fuchsia-300 drop-shadow-[0_0_12px_rgba(232,121,249,0.55)]">
-            “BE HUMBLE”
-          </p>
-          <span class="h-px w-8 sm:w-12 bg-gradient-to-l from-transparent to-fuchsia-400/70"></span>
+      <div class="hx relative z-10 w-full">
+        <div class="hx-left">
+          <h1><span>Discipline.</span><span>Teamwork.</span><span>Be Humble.</span></h1>
+          <p>SEV7N GENERALS (SΞVG) is a new competitive esports clan. We are recruiting founding members across our divisions.</p>
+          <div class="hx-actions">
+            <button onclick="openContactModal()" class="btn-glow">Apply for tryouts</button>
+            <a href="#roster" class="btn-line">Meet the roster</a>
+          </div>
         </div>
-
-        <p class="mt-6 max-w-xl mx-auto text-sm sm:text-base text-purple-200/75 leading-relaxed">
-          A brand-new competitive esports clan built on discipline, respect, and teamwork. We are recruiting founding members across our divisions.
-        </p>
-
-        <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <button
-            onclick="openContactModal()"
-            class="w-full sm:w-auto px-8 py-3.5 rounded-xl font-display font-bold uppercase tracking-[0.22em] text-sm bg-gradient-to-r from-purple-700 via-purple-600 to-fuchsia-600 text-white border border-purple-400/50 shadow-[0_0_24px_rgba(168,85,247,0.4)] hover:shadow-[0_0_36px_rgba(168,85,247,0.7)] transition-all hover:-translate-y-0.5"
-          >
-            Apply for Tryouts
-          </button>
-          <a
-        id="mobile-auth-btn"
-        href="login.html"
-        class="block text-center w-full py-3 rounded-lg text-xs font-display font-bold tracking-[0.2em] uppercase bg-purple-950/50 border border-purple-500/40 text-purple-100"
-      >
-        Login / Register
-      </a>
+        <div class="hx-brand">
+          <div class="sev-chrome-text font-display italic font-extrabold">SΞVG</div>
+          <p class="font-brand italic uppercase">SEV7N GENERALS</p>
+        </div>
+        <div class="hx-cards">
+          <a href="#matches" class="glass-card">ROS Legacy tryouts<small>Saturdays, 8:00 PM PHT</small></a>
+          <a href="#matches" class="glass-card">Community scrim night<small>Sunday, 7:00 PM PHT</small></a>
+          <a href="#shop" class="glass-card">Founding Pro Jersey<small>Pre-order, ₱950</small></a>
         </div>
       </div>
     </section>
+
 
     <div class="section-divider"></div>
 
@@ -934,5 +912,6 @@
   </script>
 <script src="site.js"></script>
 <script src="account.js"></script>
+<script src="fx.js"></script>
 </body>
 </html>
