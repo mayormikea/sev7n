@@ -12,12 +12,12 @@ const RELAY = [];
   if (!me.approved) return;
 
   document.head.insertAdjacentHTML('beforeend', `<style>
-  #ch{position:relative;left:50%;transform:translateX(-50%);width:min(1150px,calc(100vw - 2rem));height:min(82vh,760px);min-height:540px;display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:minmax(0,1fr);border-radius:12px;overflow:hidden;background:#232129;color:#dddbe3;border:1px solid #3a3743}
+  #ch{position:relative;left:50%;transform:translateX(-50%);width:min(1150px,calc(100vw - 2rem));height:min(82vh,760px);min-height:540px;display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:minmax(0,1fr);border-radius:12px;overflow:hidden;background:#1a1a1e;color:#dddbe3;border:1px solid #3a3743}
   #ch [hidden]{display:none!important}
   #ch button{border:0;color:inherit;cursor:pointer;background:none}
   #ch button:hover{transform:none;box-shadow:none}
   #ch button:disabled{cursor:default}
-  .side{display:flex;flex-direction:column;background:#1b1a20;min-height:0}
+  .side{display:flex;flex-direction:column;background:#121214;min-height:0}
   .side h2{font-size:16px;font-weight:700;color:#fff;margin:0;padding:14px 16px;border-bottom:1px solid #111015;text-shadow:none}
   .chans{flex:1;padding:8px;overflow-y:auto}
   .chans small{display:block;font-size:12px;color:#96929f;margin:12px 8px 4px}
@@ -59,11 +59,33 @@ const RELAY = [];
   #ch .del{font-size:11px;color:#ff7a80;margin-left:8px}
   @media (hover:hover){#ch .row:not(:hover) .del:not(:focus){opacity:0}}
   #chat-msg{color:#ff7a80;font-size:12px;padding:0 16px;margin:0}
-  #chat-form{display:flex;align-items:center;gap:4px;margin:8px 12px 14px;padding:4px 8px;background:#34313c;border-radius:10px}
+  #chat-form{display:flex;align-items:center;gap:4px;margin:8px 12px 14px;padding:4px 8px;background:#222327;border-radius:10px}
   #chat-form>button{width:36px;height:36px;flex:none;font-size:18px}
   #chat-form>#rec.on{background:#c93b45;border-radius:50%}
   #chat-text{flex:1;min-width:0;background:none;border:0;outline:0;box-shadow:none;padding:8px 4px;color:#fff;font-size:16px}
+  #call{background:#000;max-height:65%;padding:20px 8px 12px;text-align:center}
+  #tiles{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px;min-height:120px}
+  .tile{background:none;border:0;height:auto;width:96px;height:96px;display:block}
+  .tile .face{width:96px;height:96px;font-size:34px;border:3px solid transparent}
+  .tile.talk .face{border-color:#2fbf6b}
+  .tile.live{width:min(360px,100%);height:202px}
+  .tile video{width:100%;height:100%;object-fit:contain;background:#111;border-radius:10px;border:2px solid transparent}
+  .tile.talk video{border-color:#2fbf6b}
+  .tile small{left:0;right:0;bottom:-18px;text-align:center}
+  .tile i{position:absolute;right:0;bottom:0;font-style:normal;background:#da3e44;border-radius:50%;width:28px;height:28px;line-height:28px;font-size:13px}
+  .bar{display:flex;justify-content:center;gap:10px;margin-top:30px}
+  #ch .bar button{width:52px;height:48px;border-radius:12px;background:#222327;font-size:20px}
+  #ch .bar button.off{background:#4a1f23}
+  #ch .bar button.used{background:#248a52}
+  #ch .bar #call-leave{background:#da3e44;width:76px}
+  .vc{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#202024;color:#3ecf7a;font-weight:700;font-size:14px}
+  .vc span span{display:block;color:#96929f;font-weight:400;font-size:12px}
+  .top{display:flex;justify-content:space-between;align-items:center}
   @media (max-width:700px){
+    .vc{display:none}
+    #call{max-height:60%}
+    .tile,.tile .face{width:76px;height:76px}
+    .tile.live{width:100%;height:170px}
     #ch{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:85vh;height:85dvh}
     .side h2,.chans small,.chan{display:none}
     .chans{display:flex;align-items:center;gap:8px;flex:none;padding:6px}
@@ -76,11 +98,13 @@ const RELAY = [];
     <div class="side"><h2>${esc(me.main_game)}</h2>
       <div class="chans"><small>Text Channels</small><div class="chan on"># general</div>
         <small>Voice Channels</small><button type="button" id="call-join">🔊 Voice Call</button><p id="call-info" role="status"></p></div>
+      <div class="vc" id="vc" hidden><span>📶 Voice Connected<span>${esc(me.main_game)}</span></span><button type="button" id="vc-end" aria-label="Leave call">📞</button></div>
       <div class="me">${me.avatar_url ? `<img class="face" alt="" src="${esc(me.avatar_url)}">` : `<span class="face">${esc(bareTag(me.gamer_tag).slice(0, 1))}</span>`}<b>${esc(me.gamer_tag)}</b>
         <button type="button" id="call-mute" disabled aria-label="Mute">🎤</button><button type="button" id="call-deaf" disabled aria-label="Deafen">🎧</button>
-        <button type="button" id="call-leave" hidden>Leave</button></div></div>
-    <div class="main"><div class="top"># general · ${esc(me.main_game)}</div>
-      <div id="call" hidden><div id="tiles"></div><button type="button" id="call-hear" hidden>Tap to hear</button></div>
+        </div></div>
+    <div class="main"><div class="top"><span># general · ${esc(me.main_game)}</span><button type="button" id="top-call" aria-label="Start voice call">📞</button></div>
+      <div id="call" hidden><div id="tiles"></div><button type="button" id="call-hear" hidden>Tap to hear</button>
+        <div class="bar"><button type="button" id="s-mute" aria-label="Mute">🎤</button><button type="button" id="cam" aria-label="Camera">📷</button><button type="button" id="screen" aria-label="Share screen">🖥️</button><button type="button" id="call-leave" aria-label="Leave call">📞</button></div></div>
       <div id="chat-log"></div>
       <p id="chat-msg" role="status"></p>
       <form id="chat-form">
@@ -205,7 +229,7 @@ const RELAY = [];
 
   // Voice call: audio goes directly between browsers, Supabase only introduces them
   const myId = crypto.randomUUID(), peers = new Map(), meters = new Map();
-  let channel, mic, ctx, timer, muted = false, deaf = false;
+  let channel, mic, ctx, timer, video = null, source = '', muted = false, deaf = false;
   const send = (to, data) => channel.send({ type: 'broadcast', event: 'signal', payload: { from: myId, to, ...data } });
   const listen = (id, stream) => {
     const a = ctx.createAnalyser(); a.fftSize = 512;
@@ -223,7 +247,13 @@ const RELAY = [];
     $('tiles').replaceChildren(...people.map(([id, metas]) => {
       const p = metas.at(-1), tile = el('div', 'tile'), state = id === myId ? '' : peers.get(id)?.pc.connectionState;
       tile.dataset.peer = id;
-      tile.append(face(p.name, p.avatar), el('small', '', `${p.muted ? '🔇 ' : ''}${p.name}${state && state !== 'connected' ? ' (connecting)' : ''}`));
+      const stream = id === myId ? video && new MediaStream([video]) : peers.get(id)?.video;
+      if (p.video && stream) {
+        tile.classList.add('live');
+        tile.append(Object.assign(el('video'), { autoplay: true, muted: true, playsInline: true, srcObject: stream }));
+      } else tile.append(face(p.name, p.avatar));
+      if (p.muted) tile.append(el('i', '', '🔇'));
+      tile.append(el('small', '', `${p.name}${state && state !== 'connected' ? ' (connecting)' : ''}`));
       return tile;
     }));
     $('call-info').textContent = `${people.length} in voice`;
@@ -231,6 +261,7 @@ const RELAY = [];
   const hear = () => peers.forEach(p => p.audio.play().then(() => $('call-hear').hidden = true).catch(() => {}));
   const offer = async (id, iceRestart) => {
     const { pc } = connect(id);
+    if (!pc.getTransceivers().some(t => t.receiver.track.kind === 'video')) pc.addTransceiver(video || 'video', { direction: 'sendrecv' });
     await pc.setLocalDescription(await pc.createOffer({ iceRestart }));
     send(id, { sdp: pc.localDescription });
   };
@@ -247,6 +278,7 @@ const RELAY = [];
     peers.set(id, peer);
     mic.getTracks().forEach(t => pc.addTrack(t, mic));
     pc.ontrack = e => {
+      if (e.track.kind === 'video') { peer.video = new MediaStream([e.track]); return draw(); }
       if ('jitterBufferTarget' in e.receiver) e.receiver.jitterBufferTarget = 0;
       audio.srcObject = e.streams[0];
       audio.play().catch(() => $('call-hear').hidden = false);
@@ -269,6 +301,8 @@ const RELAY = [];
         await pc.setRemoteDescription(sdp);
         for (const c of peer.waiting.splice(0)) await pc.addIceCandidate(c);
         if (sdp.type === 'offer') {
+          const t = pc.getTransceivers().find(x => x.receiver.track.kind === 'video');
+          if (t) { t.direction = 'sendrecv'; await t.sender.replaceTrack(video); }
           await pc.setLocalDescription(await pc.createAnswer());
           send(from, { sdp: pc.localDescription });
         }
@@ -282,16 +316,41 @@ const RELAY = [];
     ids.filter(id => id > myId && !peers.has(id)).forEach(id => offer(id));
     draw();
   };
-  const track = () => channel.track({ name: me.gamer_tag, avatar: me.avatar_url, muted });
+  const track = () => channel?.track({ name: me.gamer_tag, avatar: me.avatar_url, muted, video: !!video });
+  const setVideo = (next, from = '') => {
+    if (video) { video.onended = null; video.stop(); }
+    video = next; source = next ? from : '';
+    peers.forEach(({ pc }) => pc.getTransceivers().find(t => t.receiver.track.kind === 'video')?.sender.replaceTrack(video));
+    if (video) video.onended = () => setVideo(null);
+    $('cam').classList.toggle('used', source === 'cam');
+    $('screen').classList.toggle('used', source === 'screen');
+    track(); draw();
+  };
+  const share = async (from, get) => {
+    if (source === from) return setVideo(null);
+    try {
+      const next = (await get()).getVideoTracks()[0];
+      if (channel) setVideo(next, from); else next.stop();
+    } catch { note(from === 'cam' ? 'Could not open the camera.' : 'Screen sharing was not started.'); }
+  };
+  $('cam').onclick = () => share('cam', () => navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 360 } }));
+  $('screen').hidden = !navigator.mediaDevices.getDisplayMedia; // most phones cannot share the screen
+  $('screen').onclick = () => share('screen', () => navigator.mediaDevices.getDisplayMedia({ video: true }));
+  $('s-mute').onclick = () => $('call-mute').click();
+  $('vc-end').onclick = () => $('call-leave').click();
+  $('top-call').onclick = () => $('call-join').click();
   const toggles = () => {
     $('call-mute').textContent = muted ? '🔇' : '🎤';
     $('call-mute').classList.toggle('off', muted);
+    $('s-mute').textContent = muted ? '🔇' : '🎤';
+    $('s-mute').classList.toggle('off', muted);
     $('call-mute').setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
     $('call-deaf').classList.toggle('off', deaf);
     $('call-deaf').setAttribute('aria-label', deaf ? 'Undeafen' : 'Deafen');
   };
   const controls = on => {
-    $('call').hidden = $('call-leave').hidden = !on;
+    $('call').hidden = $('vc').hidden = !on;
+    $('top-call').hidden = on;
     $('call-mute').disabled = $('call-deaf').disabled = !on;
     $('call-join').disabled = on;
     $('call-join').classList.toggle('on', on);
@@ -299,6 +358,7 @@ const RELAY = [];
   const leave = async reason => {
     [...peers.keys()].forEach(drop); meters.clear(); clearInterval(timer);
     mic?.getTracks().forEach(t => t.stop()); mic = null;
+    setVideo(null);
     ctx?.close(); ctx = null;
     if (channel) { const old = channel; channel = null; await sb.removeChannel(old); }
     muted = deaf = false; toggles(); controls(false); $('call-hear').hidden = true;
