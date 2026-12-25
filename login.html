@@ -107,7 +107,10 @@ async function handleRegister(e) {
     options: { data: { gamer_tag: clanTag(val('reg-tag')) } } });
   if (error) return setStatus(/email rate limit/i.test(error.message) ? LIMIT_MSG : /already registered/i.test(error.message) ? 'That Gmail already has an account. Please log in.' : /database error/i.test(error.message) ? 'That Gmail or gamer tag is already used. Try logging in.' : error.message, true);
   if (data.user?.identities?.length === 0) return setStatus('That Gmail already has an account. Please log in.', true);
-  if (!data.session) return setStatus('Account created. Try logging in.');
+  if (!data.session) { // no session yet: sign in right away
+    const { error: signInError } = await sb.auth.signInWithPassword({ email: val('reg-email'), password: document.getElementById('reg-password').value });
+    if (signInError) return setStatus(/not confirmed/i.test(signInError.message) ? 'Account created. Confirm it from your Gmail, then log in.' : 'Account created. Try logging in.');
+  }
   location.href = 'member.html';
 }
 getProfile().then(p => { if (p) location.href = pageFor(p.role); });
