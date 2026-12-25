@@ -113,6 +113,27 @@ const RELAY = [];
     #ch .bar button{width:40px;height:40px}
     #ch .bar #call-leave{width:52px}
   }
+  /* same width as the page, centred icons, full-height tiles */
+  #ch{left:0;transform:none;width:100%}
+  #ch button{display:inline-flex;align-items:center;justify-content:center;padding:0}
+  #ch.full{width:100%}
+  #tiles{align-items:stretch;align-content:stretch;justify-content:stretch;grid-auto-rows:minmax(180px,1fr)}
+  /* glass morphing call */
+  #ch.full #call{position:relative;isolation:isolate;background:#12051f;overflow:hidden}
+  #call::before{content:"";position:absolute;inset:-80px;z-index:-2;background:var(--me,none) center/cover;filter:blur(60px) saturate(170%);opacity:.6;animation:morphbg 18s ease-in-out infinite alternate}
+  #call::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 20% 15%,#a855f766,transparent 50%),radial-gradient(circle at 80% 85%,#ec489955,transparent 50%),#0b031455}
+  @keyframes morphbg{to{transform:scale(1.2) rotate(8deg)}}
+  .tile,.tile.live{isolation:isolate;background:#ffffff14;border:1px solid #ffffff38;border-radius:26px;box-shadow:inset 0 1px 0 #ffffff40,0 12px 40px #0006}
+  .tile::before{content:"";position:absolute;inset:-40px;z-index:-1;background:var(--pic,linear-gradient(135deg,#7c3aed,#db2777)) center/cover;filter:blur(34px) saturate(160%);opacity:.55}
+  .tile::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(140deg,#ffffff26,#ffffff05 45%,#0000004d)}
+  .tile.talk{border-color:#e9d5ff;box-shadow:0 0 34px #c084fccc,inset 0 0 24px #c084fc55}
+  .tile .face{width:132px;height:132px;font-size:52px;border:3px solid #ffffffa6;box-shadow:0 0 0 8px #ffffff1a,0 14px 40px #0008}
+  .tile small,#ch .tile small{left:50%;right:auto;bottom:14px;transform:translateX(-50%);max-width:88%;padding:6px 18px;border-radius:99px;background:#ffffff1f;border:1px solid #ffffff45;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font:italic 700 16px Rajdhani,Inter,sans-serif;letter-spacing:.12em;text-align:center}
+  .foot{background:#ffffff14;border:1px solid #ffffff2e;border-radius:28px;padding:10px 16px;margin-top:12px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+  #ch .bar button{background:#ffffff1f;border:1px solid #ffffff33}
+  #ch .bar button.off,#ch .bar #call-leave{background:#ea4335}
+  #ch .bar button.used{background:#c4b5fd}
+  @media (max-width:700px){.tile .face{width:84px;height:84px;font-size:34px}.tile small{font-size:13px}.foot{padding:8px}}
   </style>`);
 
   const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -129,7 +150,7 @@ const RELAY = [];
   const button = (id, name, label, extra = '') => `<button type="button" id="${id}" aria-label="${label}" title="${label}" ${extra}>${icon(I[name])}</button>`;
 
   document.querySelector('body > div').insertAdjacentHTML('beforeend', `<section id="ch">
-    <div class="top">${button('back', 'call', 'Return to call', 'hidden')}${button('top-call', 'call', 'Voice call')}</div>
+    <div class="top">${button('back', 'call', 'Return to call', 'hidden')}${button('top-call', 'call', 'Voice call')}${button('video-call', 'cam', 'Video call')}</div>
     <div id="call" hidden><div id="tiles"></div><button type="button" id="call-hear" hidden>Tap to hear</button>
       <div class="foot"><span><span id="clock"></span> | ${esc(me.main_game)}</span>
         <div class="bar">${button('call-mute', 'mic', 'Mute')}${button('cam', 'cam', 'Camera')}${button('screen', 'screen', 'Share screen')}${button('heart', 'heart', 'Send a heart')}${button('call-deaf', 'deaf', 'Deafen')}${button('call-leave', 'call', 'Leave call')}</div>
@@ -143,6 +164,8 @@ const RELAY = [];
       ${button('rec', 'mic', 'Record a voice message')}<button id="send" aria-label="Send" title="Send">${icon(I.send)}</button>
     </form><div id="call-audio" hidden></div></section>`);
   const $ = id => document.getElementById(id);
+  const picture = url => `url(${JSON.stringify(url)})`;
+  if (me.avatar_url) $('call').style.setProperty('--me', picture(me.avatar_url));
   const log = $('chat-log'), seen = new Set(), files = () => sb.storage.from('chat');
   const note = t => $('chat-msg').textContent = t || '';
   const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls || '', textContent: text || '' });
@@ -292,6 +315,7 @@ const RELAY = [];
     $('tiles').replaceChildren(...people.map(([id, metas]) => {
       const p = metas.at(-1), tile = el('div', 'tile'), state = id === myId ? '' : peers.get(id)?.pc.connectionState;
       tile.dataset.peer = id;
+      if (p.avatar) tile.style.setProperty('--pic', picture(p.avatar));
       const stream = id === myId ? video && new MediaStream([video]) : peers.get(id)?.video;
       if (p.video && stream) {
         tile.classList.add('live');
@@ -393,9 +417,9 @@ const RELAY = [];
   };
   const controls = on => {
     showCall(on); $('back').hidden = true;
-    $('top-call').hidden = on;
+    $('top-call').hidden = $('video-call').hidden = on;
   };
-  const busy = on => $('top-call').disabled = on;
+  const busy = on => $('top-call').disabled = $('video-call').disabled = on;
   const leave = async reason => {
     [...peers.keys()].forEach(drop); meters.clear(); clearInterval(timer);
     mic?.getTracks().forEach(t => t.stop()); mic = null;
@@ -405,6 +429,7 @@ const RELAY = [];
     muted = deaf = false; toggles(); controls(false); busy(false); $('call-hear').hidden = true;
     $('call-info').textContent = reason || '';
   };
+  let wantCamera = false;
   const join = async () => {
     busy(true); $('call-info').textContent = 'Connecting...';
     ctx = new AudioContext();
@@ -424,11 +449,13 @@ const RELAY = [];
             $('clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
           }, 100);
           await track();
+          if (wantCamera) $('cam').click();
           $('call-info').textContent = '';
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') leave('Could not join the call. Check that chat.sql was run.');
       });
   };
-  $('top-call').onclick = () => join();
+  $('top-call').onclick = () => { wantCamera = false; join(); };
+  $('video-call').onclick = () => { wantCamera = true; join(); };
   $('call-mute').onclick = () => {
     muted = !muted; mic.getAudioTracks()[0].enabled = !muted; toggles(); track();
   };
