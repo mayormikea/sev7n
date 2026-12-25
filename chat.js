@@ -12,55 +12,82 @@ const RELAY = [];
   if (!me.approved) return;
 
   document.head.insertAdjacentHTML('beforeend', `<style>
-  #ch{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;background:#000;border:1px solid #2c2c2e;border-radius:28px;overflow:hidden;color:#fff}
+  #ch{position:relative;left:50%;transform:translateX(-50%);width:min(1150px,calc(100vw - 2rem));height:min(82vh,760px);min-height:540px;display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:minmax(0,1fr);border-radius:12px;overflow:hidden;background:#232129;color:#dddbe3;border:1px solid #3a3743}
   #ch [hidden]{display:none!important}
-  #ch button{border:0;color:#fff;cursor:pointer}
+  #ch button{border:0;color:inherit;cursor:pointer;background:none}
   #ch button:hover{transform:none;box-shadow:none}
-  .ch-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px;background:#1c1c1e}
-  #call-join{background:#30d158;border-radius:99px;padding:8px 16px;font-weight:600}
-  #call{background:#1e1f22;padding:12px}
+  #ch button:disabled{cursor:default}
+  .side{display:flex;flex-direction:column;background:#1b1a20;min-height:0}
+  .side h2{font-size:16px;font-weight:700;color:#fff;margin:0;padding:14px 16px;border-bottom:1px solid #111015;text-shadow:none}
+  .chans{flex:1;padding:8px;overflow-y:auto}
+  .chans small{display:block;font-size:12px;color:#96929f;margin:12px 8px 4px}
+  .chan,#ch #call-join{display:block;width:100%;text-align:left;padding:7px 10px;border-radius:6px;color:#a9a5b3}
+  .chan.on,#ch #call-join:hover,#ch #call-join.on{background:#36333e;color:#fff}
+  #call-info{font-size:12px;color:#3ecf7a;padding:2px 10px;margin:0}
+  .me{display:flex;align-items:center;gap:6px;padding:8px;background:#141318}
+  .me b{flex:1;min-width:0;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .me button{padding:6px;border-radius:6px}
+  .me button:disabled{opacity:.35}
+  #ch .me button.off{background:#c93b45}
+  #ch #call-leave{background:#c93b45;color:#fff}
+  .main{display:flex;flex-direction:column;min-width:0;min-height:0}
+  .top{padding:13px 16px;font-weight:700;color:#fff;border-bottom:1px solid #16151a}
+  #call{background:#0f0e12;padding:8px;max-height:45%;overflow-y:auto;flex:none}
   #tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-  .tile{position:relative;background:#2b2d31;border-radius:12px;height:130px;display:flex;align-items:center;justify-content:center;border:2px solid transparent}
-  .tile .face{width:64px;height:64px;font-size:24px}
-  .tile.talk{border-color:#23a55a}
-  .tile small{position:absolute;left:8px;bottom:6px;right:8px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ctrl{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .ctrl button{background:#404249;border-radius:99px;padding:10px 16px}
-  .ctrl button.off{background:#f2f3f5;color:#111}
-  #ch .ctrl button.off{color:#111}
-  .ctrl #call-leave{background:#f23f42}
-  .face{border-radius:50%;object-fit:cover;background:#5865f2;display:flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px}
-  #chat-log{height:26rem;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-  .row{display:flex;align-items:flex-end;gap:6px}
-  .row.mine{justify-content:flex-end}
-  .col{display:flex;flex-direction:column;align-items:flex-start;max-width:75%}
-  .mine .col{align-items:flex-end}
-  .col small{font-size:10px;color:#8e8e93;margin:2px 8px}
-  .bubble{background:#262629;border-radius:20px;padding:8px 13px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
-  .mine .bubble{background:#0a84ff}
-  .col img.photo{max-width:100%;max-height:260px;border-radius:18px;display:block}
-  .col audio{width:230px;max-width:100%}
-  #ch .del{background:none;color:#ff453a;font-size:10px;margin-left:8px}
-  #chat-form{display:flex;align-items:center;gap:8px;padding:10px;background:#1c1c1e}
-  #chat-form>button{width:36px;height:36px;border-radius:50%;background:#2c2c2e;flex:none;font-size:18px}
-  #chat-form>#send{background:#0a84ff}
-  #chat-form>#rec.on{background:#ff453a}
-  #chat-text{flex:1;min-width:0;background:#000;border:1px solid #3a3a3c;border-radius:99px;padding:8px 14px;color:#fff;font-size:16px}
+  .tile{position:relative;background:#2b2932;border-radius:8px;height:110px;display:flex;align-items:center;justify-content:center;border:2px solid transparent}
+  .tile .face{width:56px;height:56px;font-size:22px}
+  .tile.talk{border-color:#2fbf6b}
+  .tile small{position:absolute;left:8px;bottom:5px;right:8px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #ch #call-hear{background:#248a52;border-radius:6px;padding:8px 14px;margin-top:8px}
+  .face{border-radius:50%;object-fit:cover;background:#7c3aed;color:#fff;display:flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px}
+  #chat-log{flex:1;min-height:0;overflow-y:auto;padding:8px 0;display:flex;flex-direction:column}
+  .row{display:flex;flex-wrap:wrap;gap:0 14px;padding:2px 16px;margin-top:14px;flex:none}
+  .row:hover{background:#28262f}
+  .row[data-divider]::before{content:attr(data-divider);flex-basis:100%;text-align:center;font-size:12px;color:#96929f;border-bottom:1px solid #38353f;margin-bottom:12px;padding-bottom:4px}
+  .row>.face{width:40px;height:40px}
+  .col{flex:1;min-width:0}
+  .who b{color:#d8b4fe;margin-right:8px}
+  .row.mine .who b{color:#f0abfc}
+  .who time{font-size:11px;color:#96929f}
+  .row.cont{margin-top:0}
+  .row.cont>.face{height:0;visibility:hidden}
+  .row.cont .who b,.row.cont .who time{display:none}
+  .row.cont .who{float:right}
+  .bubble{font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+  .col img.photo{max-width:min(400px,100%);max-height:300px;border-radius:8px;display:block;margin-top:4px}
+  .col audio{width:300px;max-width:100%;margin-top:4px}
+  #ch .del{font-size:11px;color:#ff7a80;margin-left:8px}
+  @media (hover:hover){#ch .row:not(:hover) .del:not(:focus){opacity:0}}
+  #chat-msg{color:#ff7a80;font-size:12px;padding:0 16px;margin:0}
+  #chat-form{display:flex;align-items:center;gap:4px;margin:8px 12px 14px;padding:4px 8px;background:#34313c;border-radius:10px}
+  #chat-form>button{width:36px;height:36px;flex:none;font-size:18px}
+  #chat-form>#rec.on{background:#c93b45;border-radius:50%}
+  #chat-text{flex:1;min-width:0;background:none;border:0;outline:0;box-shadow:none;padding:8px 4px;color:#fff;font-size:16px}
+  @media (max-width:700px){
+    #ch{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:85vh;height:85dvh}
+    .side h2,.chans small,.chan{display:none}
+    .chans{display:flex;align-items:center;gap:8px;flex:none;padding:6px}
+    #ch #call-join{width:auto}
+    .row{gap:0 10px;padding:2px 10px}
+  }
   </style>`);
 
   document.querySelector('body > div').insertAdjacentHTML('beforeend', `<section id="ch">
-    <div class="ch-head"><strong>${esc(me.main_game)}</strong><button type="button" id="call-join">📞 Join call</button></div>
-    <div id="call" hidden><div id="tiles"></div><div class="ctrl">
-      <button type="button" id="call-mute">🎤 Mute</button><button type="button" id="call-deaf">🎧 Deafen</button>
-      <button type="button" id="call-hear" hidden>Tap to hear</button><button type="button" id="call-leave">Leave</button></div></div>
-    <p id="call-info" role="status" style="font-size:12px;color:#8e8e93;padding:4px 16px"></p>
-    <div id="chat-log"></div>
-    <p id="chat-msg" role="status" style="color:#ff453a;font-size:12px;padding:0 16px"></p>
-    <form id="chat-form">
-      <button type="button" id="pick" aria-label="Send a photo">＋</button><input id="photo" type="file" accept="image/*" hidden>
-      <input id="chat-text" maxlength="1000" autocomplete="off" aria-label="Message" placeholder="iMessage">
-      <button type="button" id="rec" aria-label="Record a voice message">🎙</button><button id="send" aria-label="Send">↑</button>
-    </form><div id="call-audio"></div></section>`);
+    <div class="side"><h2>${esc(me.main_game)}</h2>
+      <div class="chans"><small>Text Channels</small><div class="chan on"># general</div>
+        <small>Voice Channels</small><button type="button" id="call-join">🔊 Voice Call</button><p id="call-info" role="status"></p></div>
+      <div class="me">${me.avatar_url ? `<img class="face" alt="" src="${esc(me.avatar_url)}">` : `<span class="face">${esc(bareTag(me.gamer_tag).slice(0, 1))}</span>`}<b>${esc(me.gamer_tag)}</b>
+        <button type="button" id="call-mute" disabled aria-label="Mute">🎤</button><button type="button" id="call-deaf" disabled aria-label="Deafen">🎧</button>
+        <button type="button" id="call-leave" hidden>Leave</button></div></div>
+    <div class="main"><div class="top"># general · ${esc(me.main_game)}</div>
+      <div id="call" hidden><div id="tiles"></div><button type="button" id="call-hear" hidden>Tap to hear</button></div>
+      <div id="chat-log"></div>
+      <p id="chat-msg" role="status"></p>
+      <form id="chat-form">
+        <button type="button" id="pick" aria-label="Send a photo">＋</button><input id="photo" type="file" accept="image/*" hidden>
+        <input id="chat-text" maxlength="1000" autocomplete="off" aria-label="Message" placeholder="Message #general">
+        <button type="button" id="rec" aria-label="Record a voice message">🎙</button><button id="send" aria-label="Send">➤</button>
+      </form></div><div id="call-audio" hidden></div></section>`);
   const $ = id => document.getElementById(id);
   const log = $('chat-log'), seen = new Set(), files = () => sb.storage.from('chat');
   const note = t => $('chat-msg').textContent = t || '';
@@ -72,7 +99,12 @@ const RELAY = [];
     seen.add(m.id);
     const mine = m.user_id === me.id, row = el('div', mine ? 'row mine' : 'row'), col = el('div', 'col');
     row.dataset.id = m.id;
-    if (!mine) { row.append(face(m.name, m.avatar)); col.append(el('small', '', m.name)); }
+    const when = new Date(m.created_at), who = el('div', 'who');
+    who.append(el('b', '', m.name), el('time', '', when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })));
+    row.dataset.user = m.user_id;
+    row.dataset.at = when.getTime();
+    row.append(face(m.name, m.avatar));
+    col.append(who);
     if (m.kind === 'text') col.append(el('div', 'bubble', m.body));
     else {
       const media = m.kind === 'image' ? Object.assign(el('img', 'photo'), { alt: 'Photo' }) : Object.assign(el('audio'), { controls: true, preload: 'metadata' });
@@ -80,7 +112,6 @@ const RELAY = [];
       col.append(media);
       files().createSignedUrl(m.path, 86400).then(({ data }) => { if (data) media.src = data.signedUrl; });
     }
-    const meta = el('small', '', new Date(m.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }));
     if (mine) {
       const del = Object.assign(el('button', 'del', 'Delete'), { type: 'button' });
       del.onclick = async () => {
@@ -93,12 +124,23 @@ const RELAY = [];
         if (error || !data.length) return note(error?.message || 'Could not delete.');
         note(); row.remove();
       };
-      meta.append(del);
+      who.append(del);
     }
-    col.append(meta); row.append(col);
+    row.append(col);
     log.insertBefore(row, [...log.children].find(c => Number(c.dataset.id) > m.id) || null);
     log.scrollTop = log.scrollHeight;
   };
+  // Date lines, and one header for messages sent close together
+  new MutationObserver(() => {
+    let last;
+    [...log.children].forEach(r => {
+      const day = new Date(+r.dataset.at).toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' });
+      const newDay = !last || new Date(+last.dataset.at).toDateString() !== new Date(+r.dataset.at).toDateString();
+      if (newDay) r.dataset.divider = day; else delete r.dataset.divider;
+      r.classList.toggle('cont', !newDay && last.dataset.user === r.dataset.user && r.dataset.at - last.dataset.at < 300000);
+      last = r;
+    });
+  }).observe(log, { childList: true });
   const history = async () => {
     const { data, error } = await sb.from('chat').select('*').order('id', { ascending: false }).limit(50);
     if (error) return note('Could not load chat. Check that chat.sql was run.');
@@ -242,18 +284,24 @@ const RELAY = [];
   };
   const track = () => channel.track({ name: me.gamer_tag, avatar: me.avatar_url, muted });
   const toggles = () => {
-    $('call-mute').textContent = muted ? '🔇 Unmute' : '🎤 Mute';
+    $('call-mute').textContent = muted ? '🔇' : '🎤';
     $('call-mute').classList.toggle('off', muted);
-    $('call-deaf').textContent = deaf ? '🎧 Undeafen' : '🎧 Deafen';
+    $('call-mute').setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
     $('call-deaf').classList.toggle('off', deaf);
+    $('call-deaf').setAttribute('aria-label', deaf ? 'Undeafen' : 'Deafen');
+  };
+  const controls = on => {
+    $('call').hidden = $('call-leave').hidden = !on;
+    $('call-mute').disabled = $('call-deaf').disabled = !on;
+    $('call-join').disabled = on;
+    $('call-join').classList.toggle('on', on);
   };
   const leave = async reason => {
     [...peers.keys()].forEach(drop); meters.clear(); clearInterval(timer);
     mic?.getTracks().forEach(t => t.stop()); mic = null;
     ctx?.close(); ctx = null;
     if (channel) { const old = channel; channel = null; await sb.removeChannel(old); }
-    $('call').hidden = $('call-hear').hidden = true;
-    $('call-join').hidden = false; $('call-join').disabled = false;
+    muted = deaf = false; toggles(); controls(false); $('call-hear').hidden = true;
     $('call-info').textContent = reason || '';
   };
   $('call-join').onclick = async () => {
@@ -268,7 +316,7 @@ const RELAY = [];
       .on('presence', { event: 'sync' }, () => channel && sync())
       .subscribe(async status => {
         if (status === 'SUBSCRIBED') {
-          $('call').hidden = false; $('call-join').hidden = true;
+          controls(true);
           timer = setInterval(talking, 100);
           await track();
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') leave('Could not join the call. Check that chat.sql was run.');
