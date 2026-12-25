@@ -8,6 +8,8 @@ box.insertAdjacentHTML('beforeend', `<section class="glass-card rounded-2xl p-5"
 5
 document.querySelector('table').parentElement.insertAdjacentHTML('beforebegin',
 6
+
+
   `<div class="p-3"><input id="search" type="search" placeholder="Search members" aria-label="Search members" class="w-full px-3 py-2 rounded-lg bg-[#120521] border border-purple-500/30 text-sm text-white"></div>`);
 7
 const filterRows = () => {
@@ -16,8 +18,6 @@ const filterRows = () => {
 9
   document.querySelectorAll('tbody tr').forEach(r => r.hidden = !r.cells[0].textContent.toLowerCase().includes(q));
 10
-
-
 };
 11
 document.getElementById('search').oninput = filterRows;
