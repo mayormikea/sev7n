@@ -48,10 +48,9 @@
     <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
       <h1 class="font-display italic font-bold uppercase text-2xl text-white">Portal Sign In</h1>
       <p class="text-xs text-purple-200/70">Routes automatically to Admin, Clan Leader, or Clan Member portal.</p>
-      <input id="login-identifier" type="text" required placeholder="Email" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
+      <input id="login-identifier" type="text" required placeholder="Gmail address" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
       <input id="login-password" type="password" required placeholder="Password" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
-      <button type="button" onclick="forgot()" class="text-xs text-fuchsia-300">Forgot password?</button>
-      <button id="login-submit" type="submit" class="w-full py-3 rounded-lg font-display font-bold uppercase tracking-widest text-sm bg-gradient-to-r from-purple-700 to-fuchsia-600 text-white hover:opacity-95">
+            <button id="login-submit" type="submit" class="w-full py-3 rounded-lg font-display font-bold uppercase tracking-widest text-sm bg-gradient-to-r from-purple-700 to-fuchsia-600 text-white hover:opacity-95">
         Sign In
       </button>
     </form>
@@ -60,7 +59,7 @@
       <h1 class="font-display italic font-bold uppercase text-2xl text-white">Create SΞVG Account</h1>
       <p class="text-xs text-purple-200/70">New accounts start as Clan User under SΞVG.</p>
       <input id="reg-tag" type="text" required placeholder="Gamer Tag (e.g. SΞVG | ACE)" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
-      <input id="reg-email" type="email" required placeholder="Email Address" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
+      <input id="reg-email" type="email" required placeholder="Gmail address" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
       <input id="reg-password" type="password" required minlength="8" placeholder="Password (min. 8 chars)" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
       <select id="reg-game" class="w-full px-4 py-3 rounded-lg bg-[#120521] border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400">
         <option value="ROS Legacy">ROS Legacy</option>
@@ -102,11 +101,13 @@ async function forgot() {
   setStatus(error ? error.message : 'Check your email for the reset link.', !!error);
 }
 async function handleRegister(e) {
-  e.preventDefault(); setStatus('Creating account...');
+  e.preventDefault();
+  if (!/@gmail\.com$/i.test(val('reg-email'))) return setStatus('Please use a Gmail address.', true);
+  setStatus('Creating account...');
   const { data, error } = await sb.auth.signUp({ email: val('reg-email'), password: document.getElementById('reg-password').value,
     options: { data: { gamer_tag: val('reg-tag'), main_game: val('reg-game') } } });
-  if (error) return setStatus(/database error/i.test(error.message) ? 'That gamer tag may be taken. Try another.' : error.message, true);
-  if (!data.session) return setStatus('Check your email to confirm your account, then sign in.');
+  if (error) return setStatus(/already registered/i.test(error.message) ? 'That Gmail already has an account. Please log in.' : /database error/i.test(error.message) ? 'That Gmail or gamer tag is already used. Try logging in.' : error.message, true);
+  if (!data.session) return setStatus('Account created. Try logging in.');
   location.href = 'member.html';
 }
 getProfile().then(p => { if (p) location.href = pageFor(p.role); });
