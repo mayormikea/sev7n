@@ -214,3 +214,27 @@ async function makeMember(id) {
 107
 loadPending(); setInterval(loadPending, 30000);
 108
+
+109
+// Choose who appears on the landing page roster
+110
+box.insertAdjacentHTML('beforeend', `<section class="glass-card rounded-2xl p-5 text-sm"><h2 class="font-display font-bold text-xl text-white mb-3">Show on landing page</h2><div id="shown"></div></section>`);
+111
+async function loadShown() {
+112
+  const { data, error } = await sb.from('profiles').select('id, gamer_tag, main_game, show_on_roster').eq('approved', true).neq('role', 'Admin').order('gamer_tag');
+113
+  document.getElementById('shown').innerHTML = error ? 'Could not load. Run the show_on_roster SQL first.' : data.map(u => `<label class="flex items-center gap-3 py-2"><input type="checkbox" ${u.show_on_roster ? 'checked' : ''} onchange="setShown('${u.id}', this)"><span>${esc(u.gamer_tag)} (${esc(u.main_game)})</span></label>`).join('') || 'No members yet.';
+114
+}
+115
+async function setShown(id, input) {
+116
+  const { data, error } = await sb.from('profiles').update({ show_on_roster: input.checked }).eq('id', id).select();
+117
+  if (error || !data.length) { input.checked = !input.checked; alert(error?.message || 'Could not save.'); }
+118
+}
+119
+loadShown(); setInterval(loadShown, 30000);
+120
