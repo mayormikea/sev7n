@@ -82,6 +82,7 @@ function switchTab(t) {
   }
   setStatus('');
 }
+const LIMIT_MSG = 'Too many emails were sent just now. Please try again later.';
 const val = id => document.getElementById(id).value.trim();
 async function handleLogin(e) {
   e.preventDefault(); setStatus('Signing in...');
@@ -95,7 +96,7 @@ async function forgot() {
   const email = val('login-identifier');
   if (!email) return setStatus('Type your email first, then tap Forgot password.', true);
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: new URL('reset.html', location.href).href });
-  setStatus(error ? error.message : 'Check your email for the reset link.', !!error);
+  setStatus(error ? (/email rate limit/i.test(error.message) ? LIMIT_MSG : error.message) : 'Check your email for the reset link.', !!error);
 }
 async function handleRegister(e) {
   e.preventDefault();
@@ -104,7 +105,7 @@ async function handleRegister(e) {
   setStatus('Creating account...');
   const { data, error } = await sb.auth.signUp({ email: val('reg-email'), password: document.getElementById('reg-password').value,
     options: { data: { gamer_tag: clanTag(val('reg-tag')) } } });
-  if (error) return setStatus(/already registered/i.test(error.message) ? 'That Gmail already has an account. Please log in.' : /database error/i.test(error.message) ? 'That Gmail or gamer tag is already used. Try logging in.' : error.message, true);
+  if (error) return setStatus(/email rate limit/i.test(error.message) ? LIMIT_MSG : /already registered/i.test(error.message) ? 'That Gmail already has an account. Please log in.' : /database error/i.test(error.message) ? 'That Gmail or gamer tag is already used. Try logging in.' : error.message, true);
   if (data.user?.identities?.length === 0) return setStatus('That Gmail already has an account. Please log in.', true);
   if (!data.session) return setStatus('Account created. Try logging in.');
   location.href = 'member.html';
