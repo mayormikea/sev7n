@@ -129,7 +129,7 @@ const RELAY = [];
   const button = (id, name, label, extra = '') => `<button type="button" id="${id}" aria-label="${label}" title="${label}" ${extra}>${icon(I[name])}</button>`;
 
   document.querySelector('body > div').insertAdjacentHTML('beforeend', `<section id="ch">
-    <div class="top">${button('back', 'call', 'Return to call', 'hidden')}${button('top-call', 'call', 'Voice call')}${button('video-call', 'cam', 'Video call')}</div>
+    <div class="top">${button('back', 'call', 'Return to call', 'hidden')}${button('top-call', 'call', 'Voice call')}</div>
     <div id="call" hidden><div id="tiles"></div><button type="button" id="call-hear" hidden>Tap to hear</button>
       <div class="foot"><span><span id="clock"></span> | ${esc(me.main_game)}</span>
         <div class="bar">${button('call-mute', 'mic', 'Mute')}${button('cam', 'cam', 'Camera')}${button('screen', 'screen', 'Share screen')}${button('heart', 'heart', 'Send a heart')}${button('call-deaf', 'deaf', 'Deafen')}${button('call-leave', 'call', 'Leave call')}</div>
@@ -393,9 +393,9 @@ const RELAY = [];
   };
   const controls = on => {
     showCall(on); $('back').hidden = true;
-    $('top-call').hidden = $('video-call').hidden = on;
+    $('top-call').hidden = on;
   };
-  const busy = on => $('top-call').disabled = $('video-call').disabled = on;
+  const busy = on => $('top-call').disabled = on;
   const leave = async reason => {
     [...peers.keys()].forEach(drop); meters.clear(); clearInterval(timer);
     mic?.getTracks().forEach(t => t.stop()); mic = null;
@@ -405,7 +405,6 @@ const RELAY = [];
     muted = deaf = false; toggles(); controls(false); busy(false); $('call-hear').hidden = true;
     $('call-info').textContent = reason || '';
   };
-  let wantCamera = false;
   const join = async () => {
     busy(true); $('call-info').textContent = 'Connecting...';
     ctx = new AudioContext();
@@ -426,12 +425,10 @@ const RELAY = [];
           }, 100);
           await track();
           $('call-info').textContent = '';
-          if (wantCamera) $('cam').click();
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') leave('Could not join the call. Check that chat.sql was run.');
       });
   };
-  $('top-call').onclick = () => { wantCamera = false; join(); };
-  $('video-call').onclick = () => { wantCamera = true; join(); };
+  $('top-call').onclick = () => join();
   $('call-mute').onclick = () => {
     muted = !muted; mic.getAudioTracks()[0].enabled = !muted; toggles(); track();
   };
