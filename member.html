@@ -32,6 +32,10 @@
       </div>
     </div>
 
+    <div id="go-leader" class="hidden">
+      <a href="leader.html" class="block text-center px-4 py-3 rounded-lg font-display font-bold uppercase tracking-widest bg-purple-600 text-white">Open Leader Dashboard</a>
+    </div>
+
     <div class="glass-card rounded-2xl p-6 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
       <div><div id="stat-matches" class="font-display font-bold text-3xl text-white">0</div><div class="text-[10px] uppercase tracking-widest text-purple-300">Matches</div></div>
       <div><div id="stat-wins" class="font-display font-bold text-3xl text-fuchsia-400">0</div><div class="text-[10px] uppercase tracking-widest text-purple-300">Wins</div></div>
@@ -54,6 +58,8 @@ async function loadProfile() {
   set('stat-rank', p.rank); set('info-clan', p.clan); set('info-game', p.main_game); set('info-role', p.approved ? p.role : 'Applicant');
   if (!p.approved) { set('info-clan', 'Not a member yet'); set('info-game', 'Apply to choose a roster'); }
   document.getElementById('stat-matches').closest('.glass-card').hidden = !p.approved;
+  // Appears within 15 seconds of an admin making this account a Leader
+  document.getElementById('go-leader').classList.toggle('hidden', !['Leader','Admin'].includes(p.role));
   const form = document.getElementById('apply');
   if (form) form.closest('section').hidden = p.approved;
 }
