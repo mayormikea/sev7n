@@ -1,4 +1,8 @@
 // Member page: chat and voice call for clan members of the same game
+
+// Voice relay (TURN) for phones and strict networks: paste the servers from your TURN provider between the brackets
+const RELAY = [];
+
 (async () => {
   const me = await getProfile(); if (!me) return;
   // Reload if membership or game changes
@@ -13,6 +17,7 @@
     <div class="flex flex-wrap items-center gap-2 mb-3">
       <button type="button" id="call-join" class="px-4 py-2 rounded bg-purple-600">Join voice call</button>
       <button type="button" id="call-mute" hidden class="px-4 py-2 rounded border border-purple-400">Mute</button>
+      <button type="button" id="call-hear" hidden class="px-4 py-2 rounded bg-emerald-700">Tap to hear</button>
       <button type="button" id="call-leave" hidden class="px-4 py-2 rounded bg-rose-700">Leave call</button>
     </div>
     <p id="call-info" role="status" class="text-purple-300 mb-3"></p>
@@ -57,24 +62,44 @@
   const myId = crypto.randomUUID(), peers = new Map();
   let channel, mic;
   const send = (to, data) => channel.send({ type: 'broadcast', event: 'signal', payload: { from: myId, to, ...data } });
-  const count = () => $('call-info').textContent = `In call: ${Object.keys(channel.presenceState()).length}`;
+  const count = () => {
+    if (!channel) return;
+    const others = Object.keys(channel.presenceState()).filter(id => id !== myId).length;
+    const linked = [...peers.values()].filter(p => p.pc.connectionState === 'connected').length;
+    $('call-info').textContent = others ? `Connected to ${linked} of ${others} teammate(s)` : 'Waiting for teammates to join...';
+  };
+  // Some phones block sound until you tap
+  const hear = () => peers.forEach(p => p.audio.play().then(() => $('call-hear').hidden = true).catch(() => {}));
+  $('call-hear').onclick = hear;
+  const offer = async (id, iceRestart) => {
+    const { pc } = connect(id);
+    await pc.setLocalDescription(await pc.createOffer({ iceRestart }));
+    send(id, { sdp: pc.localDescription });
+  };
   const drop = id => {
     const peer = peers.get(id); if (!peer) return;
     peer.pc.close(); peer.audio.remove(); peers.delete(id);
   };
   const connect = id => {
     if (peers.has(id)) return peers.get(id);
-    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, ...RELAY] });
     const audio = document.createElement('audio');
     audio.autoplay = true;
     $('call-audio').append(audio);
     const peer = { pc, audio, waiting: [], queue: Promise.resolve() };
     peers.set(id, peer);
     mic.getTracks().forEach(t => pc.addTrack(t, mic));
-    pc.ontrack = e => { audio.srcObject = e.streams[0]; audio.play().catch(() => {}); };
+    pc.ontrack = e => {
+      if ('jitterBufferTarget' in e.receiver) e.receiver.jitterBufferTarget = 0; // shortest audio buffer
+      audio.srcObject = e.streams[0];
+      audio.play().catch(() => $('call-hear').hidden = false);
+    };
     pc.onicecandidate = e => e.candidate && send(id, { ice: e.candidate });
     pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'failed') $('chat-msg').textContent = 'Could not connect to one teammate on this network.';
+      count();
+      if (pc.connectionState !== 'failed') return;
+      $('chat-msg').textContent = 'Could not connect to a teammate. This network may need the voice relay.';
+      if (id > myId && !peer.retried) { peer.retried = true; offer(id, true); }
     };
     return peer;
   };
@@ -97,16 +122,13 @@
     const ids = Object.keys(channel.presenceState());
     [...peers.keys()].filter(id => !ids.includes(id)).forEach(drop);
     // One side of each pair makes the offer
-    ids.filter(id => id > myId && !peers.has(id)).forEach(async id => {
-      const { pc } = connect(id);
-      await pc.setLocalDescription(await pc.createOffer());
-      send(id, { sdp: pc.localDescription });
-    });
+    ids.filter(id => id > myId && !peers.has(id)).forEach(id => offer(id));
     count();
   };
   const buttons = inCall => {
     $('call-join').hidden = inCall; $('call-join').disabled = false;
     $('call-mute').hidden = $('call-leave').hidden = !inCall;
+    if (!inCall) $('call-hear').hidden = true;
     $('call-mute').textContent = 'Mute';
   };
   const leave = async note => {
@@ -117,7 +139,7 @@
   };
   $('call-join').onclick = async () => {
     $('call-join').disabled = true; $('call-info').textContent = 'Connecting...';
-    try { mic = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
     catch { return leave('Allow microphone access to join the call.'); }
     await sb.realtime.setAuth();
     channel = sb.channel(`voice:${me.main_game}`, { config: { private: true, presence: { key: myId } } });
