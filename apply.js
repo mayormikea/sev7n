@@ -16,3 +16,40 @@
     if (error) msg.textContent = 'Could not send. ' + error.message; else sent();
   };
 })();
+
+// Admins: see who applied and confirm them
+(async () => {
+  const me = await getProfile(); if (me?.role !== 'Admin') return;
+  document.getElementById('go-leader').insertAdjacentHTML('afterend', `<section class="glass-card rounded-2xl p-5 text-sm">
+    <h2 id="apps-title" class="font-display font-bold text-xl text-white mb-3">Applications</h2><div id="apps" class="space-y-3"></div>
+    <p id="apps-msg" role="status" class="text-rose-300"></p></section>`);
+  const box = document.getElementById('apps'), msg = document.getElementById('apps-msg');
+  let list = [];
+  const load = async () => {
+    const apps = await sb.from('applications').select('*').order('created_at', { ascending: false });
+    const waiting = await sb.from('profiles').select('id').eq('approved', false);
+    if (apps.error || waiting.error) return box.textContent = 'Could not load applications.';
+    const pending = new Set(waiting.data.map(p => p.id));
+    list = apps.data.filter(a => pending.has(a.user_id));
+    document.getElementById('apps-title').textContent = `Applications (${list.length})`;
+    box.innerHTML = list.map(a => `<article class="border-t border-purple-500/20 pt-3">
+      <strong class="text-white">${esc(a.gamer_tag)}</strong> · ${esc(a.game)}
+      <div class="text-purple-300">${esc(a.contact)}</div><p class="break-words">${esc(a.message)}</p>
+      <div class="flex gap-2 mt-2"><button type="button" data-ok="${Number(a.id)}" class="px-4 py-2 rounded bg-emerald-700 text-white">Confirm</button>
+      <button type="button" data-no="${Number(a.id)}" class="px-4 py-2 rounded border border-rose-400 text-rose-300">Decline</button></div></article>`).join('') || 'No one is waiting.';
+  };
+  box.onclick = async e => {
+    const { ok, no } = e.target.dataset, app = list.find(a => a.id === Number(ok || no));
+    if (!app || !confirm(ok ? `Make ${app.gamer_tag} an official member?` : `Decline ${app.gamer_tag}?`)) return;
+    msg.textContent = '';
+    if (ok) {
+      const changes = GAMES.includes(app.game) ? { approved: true, main_game: app.game } : { approved: true };
+      const { data, error } = await sb.from('profiles').update(changes).eq('id', app.user_id).select();
+      if (error || !data.length) return msg.textContent = error?.message || 'Could not confirm.';
+    }
+    const { error } = await sb.from('applications').delete().eq('id', app.id);
+    if (error) msg.textContent = error.message;
+    load();
+  };
+  load(); setInterval(load, 15000);
+})();
