@@ -25,7 +25,7 @@
     load(); setInterval(load, 30000);
   }
 
-  if (me.role !== 'Admin') return;
+  if (home || me.role !== 'Admin') return; // the sender is on the Admin page only
   add(`<section class="glass-card rounded-2xl p-5 text-sm"><h2 class="font-display font-bold text-xl text-white mb-3">Send a message</h2>
     <form id="send-form" class="space-y-3">
       <fieldset><legend class="mb-1">Send to</legend>
