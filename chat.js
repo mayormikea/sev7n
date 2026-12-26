@@ -140,10 +140,8 @@ const RELAY = [
   @media (max-width:700px){.tile .face{width:84px;height:84px;font-size:34px}.tile small{font-size:13px}.foot{padding:8px}}
   .row.event{justify-content:center;align-items:center;gap:6px 12px;font-size:13px;color:#c4b5fd;text-align:center}
   #ch .event .join{background:#248a52;color:#fff;border-radius:99px;padding:7px 16px;font-weight:600}
-  /* camera is always landscape; a shared screen is shown whole */
-  .tile.cam{aspect-ratio:16/9;width:100%;height:auto;max-height:100%;align-self:center;justify-self:center}
-  .tile.cam video{object-fit:cover}
-  .tile.screen video{object-fit:contain}
+  /* camera and shared screen are shown whole, in their own shape */
+  .tile.cam video,.tile.screen video{object-fit:contain}
   </style>`);
 
   const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -462,7 +460,7 @@ const RELAY = [
       if (channel) setVideo(next, from); else next.stop();
     } catch { note(from === 'cam' ? 'Could not open the camera.' : 'Screen sharing was not started.'); }
   };
-  $('cam').onclick = () => share('cam', () => navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 360 }, aspectRatio: { ideal: 16 / 9 } } }));
+  $('cam').onclick = () => share('cam', () => navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }));
   $('screen').hidden = !navigator.mediaDevices.getDisplayMedia; // most phones cannot share the screen
   $('screen').onclick = () => share('screen', () => navigator.mediaDevices.getDisplayMedia({ video: true }));
 
