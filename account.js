@@ -1,73 +1,54 @@
-// Every signed-in account: profile menu in the top bar, edit name and picture
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://tlxljqhdtphpunzeyiqf.supabase.co; object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SΞVG — My account</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Rajdhani:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="auth.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
+<script src="pw.js"></script>
+</head>
+<body>
+<main class="card wide">
+<h2>Player profile</h2>
+<div class="tiles"><div><small>Name</small><b id="name"></b></div><div><small>Email</small><b id="mail"></b></div><div><small>Member since</small><b id="since"></b></div></div>
+<button class="btn" type="button" id="back">Back to my page</button>
+</main>
+<main class="card wide">
+<h2>Change password</h2>
+<form id="f">
+<label>Current password<input id="old" type="password" required autocomplete="current-password"></label>
+<label>New password<input id="p" type="password" required maxlength="64" autocomplete="new-password"></label>
+<label>Confirm new password<input id="p2" type="password" required autocomplete="new-password"></label>
+<button class="btn main">Save password</button>
+</form>
+<p id="m" class="msg" role="status"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id), say = t => $('m').textContent = t;
+meter($('p'));
 (async () => {
-  const p = await getProfile(); if (!p) return;
-  const item = 'block w-full text-left px-3 py-2 rounded-lg text-[11px] font-bold uppercase tracking-widest text-purple-100 hover:bg-purple-700/40';
-  const face = p.avatar_url
-    ? `<img src="${esc(p.avatar_url)}" alt="" class="w-7 h-7 rounded-full object-cover">`
-    : `<span class="w-7 h-7 rounded-full bg-purple-700 flex items-center justify-center">${esc(p.gamer_tag.slice(0, 1).toUpperCase())}</span>`;
-
-  document.body.insertAdjacentHTML('beforeend', `<dialog id="acct" class="rounded-2xl p-6 w-80 bg-[#120521] text-white border border-purple-500/50">
-  <form id="acct-form" class="space-y-3"><h2 class="text-xl font-bold">Edit profile</h2>
-  <label class="block text-sm">Name (SΞVG | is added for you)<input name="tag" required maxlength="30" class="w-full px-3 py-2 rounded bg-black/40"></label>
-  <label class="block text-sm">Profile picture (JPG, PNG or WebP, up to 10 MB)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs mt-1"></label>
-  <p id="acct-msg" role="status" class="text-rose-300 text-sm"></p>
-  <button class="w-full py-2 rounded bg-purple-600">Save</button>
-  <button type="button" id="acct-cancel" class="w-full text-purple-300">Cancel</button></form></dialog>`);
-  const dialog = document.getElementById('acct'), form = document.getElementById('acct-form');
-  const msg = t => document.getElementById('acct-msg').textContent = t;
-  const open = () => { form.reset(); form.elements.tag.value = bareTag(p.gamer_tag); msg(''); dialog.showModal(); };
-  document.getElementById('acct-cancel').onclick = () => dialog.close();
-
-  let menu = document.getElementById('user-menu'); // landing page already has one
-  if (menu) {
-    menu.querySelector('summary').insertAdjacentHTML('afterbegin', face);
-    menu.querySelector('div').insertAdjacentHTML('afterbegin', `<button type="button" data-edit class="${item}">Edit profile</button>`);
-  } else {
-    const bar = document.querySelector('header') || document.querySelector('body > div > div');
-    const links = [['index.html', 'Landing page', true], ['admin.html', 'Admin page', p.role === 'Admin'],
-      ['leader.html', 'Leader page', p.role !== 'User'], ['member.html', 'Member page', true]];
-    bar.lastElementChild.outerHTML = `<details id="user-menu" class="relative">
-      <summary class="list-none cursor-pointer flex items-center gap-2 px-3 py-2 rounded-lg bg-purple-600/20 border border-purple-400/40 text-xs font-bold text-white">${face}<span>${esc(p.gamer_tag)}</span><span aria-hidden="true">▾</span></summary>
-      <div class="absolute right-0 mt-2 w-44 p-2 rounded-xl bg-[#120521] border border-purple-500/40 shadow-xl">
-        <button type="button" data-edit class="${item}">Edit profile</button>
-        ${links.filter(l => l[2]).map(l => `<a href="${l[0]}" class="${item}">${l[1]}</a>`).join('')}
-        <button type="button" onclick="logout()" class="${item}">Logout</button></div></details>`;
-    // Glass top bar that scrolls away with the page
-    Object.assign(bar.style, { position: 'relative', zIndex: '40', background: 'rgba(48,18,84,.35)', backdropFilter: 'blur(18px) saturate(160%)', webkitBackdropFilter: 'blur(18px) saturate(160%)', border: '1px solid rgba(233,213,255,.18)', borderRadius: '1.4rem', padding: '1rem' });
-    menu = document.getElementById('user-menu');
-  }
-  menu.querySelector('[data-edit]').onclick = () => { menu.open = false; open(); };
-  document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.open = false; });
-
-  const shrink = async file => {
-    const img = await createImageBitmap(file);
-    const side = Math.min(img.width, img.height), canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 512;
-    const g = canvas.getContext('2d');
-    g.fillStyle = '#120521'; g.fillRect(0, 0, 512, 512);
-    g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 512, 512);
-    return new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.9));
-  };
-
-  form.onsubmit = async e => {
+  const me = await requireRole(); if (!me) return;
+  const { data: { user } } = await sb.auth.getUser();
+  $('name').textContent = me.gamer_tag;
+  $('mail').textContent = user.email;
+  $('since').textContent = new Date(user.created_at).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' });
+  $('back').onclick = () => location.href = pageFor(me.role);
+  $('f').onsubmit = async e => {
     e.preventDefault();
-    const name = bareTag(form.elements.tag.value), tag = clanTag(name), file = form.elements.photo.files[0];
-    if (!name) return msg('Enter a name.');
-    if (file && file.size > 10485760) return msg('That picture is over 10 MB.');
-    msg('Saving...');
-    if (tag !== p.gamer_tag) {
-      const { error } = await sb.rpc('update_me', { tag, game: p.main_game });
-      if (error) return msg(/duplicate/i.test(error.message) ? 'That name is taken.' : error.message);
-    }
-    if (file) {
-      const path = `${p.id}/avatar`, bucket = sb.storage.from('avatars');
-      let photo;
-      try { photo = await shrink(file); } catch { return msg('That file is not a readable picture.'); }
-      const up = await bucket.upload(path, photo, { upsert: true, contentType: 'image/jpeg' });
-      if (up.error) return msg(up.error.message);
-      const { error } = await sb.rpc('set_avatar', { url: `${bucket.getPublicUrl(path).data.publicUrl}?v=${Date.now()}` });
-      if (error) return msg(error.message);
-    }
-    location.reload();
+    if (!strong($('p').value)) return say('Your new password does not meet all four rules.');
+    if ($('p').value !== $('p2').value) return say('The new passwords do not match.');
+    const check = await sb.auth.signInWithPassword({ email: user.email, password: $('old').value });
+    if (check.error) return say('Your current password is not correct.');
+    const { error } = await sb.auth.updateUser({ password: $('p').value });
+    say(error ? error.message : 'Password changed.');
+    if (!error) e.target.reset();
   };
 })();
+</script>
+</body>
+</html>
