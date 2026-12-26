@@ -1,120 +1,86 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+<meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://tlxljqhdtphpunzeyiqf.supabase.co; object-src 'none'; base-uri 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SEV7N GENERALS (SΞVG) — Login &amp; Register</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="auth.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
-  <style>
-    body {
-      background:
-        radial-gradient(circle at 20% 20%, rgba(147, 51, 234, 0.22), transparent 45%),
-        radial-gradient(circle at 80% 80%, rgba(192, 38, 211, 0.16), transparent 50%),
-        #050208;
-      color: #f3ecfa;
-      font-family: 'Inter', sans-serif;
-    }
-    .font-display { font-family: 'Rajdhani', sans-serif; }
-    .glass-card {
-      background: rgba(16, 6, 28, 0.78);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(168, 85, 247, 0.35);
-    }
-  </style>
-<link rel="stylesheet" href="effects.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SΞVG — Sign in</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Rajdhani:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="auth.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
+<script src="pw.js"></script>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4">
-  <div class="w-full max-w-md glass-card rounded-2xl p-6 sm:p-8 shadow-[0_0_40px_rgba(147,51,234,0.22)]">
-    <div class="flex items-center justify-between mb-6">
-      <a href="index.html" class="text-xs font-display font-bold uppercase tracking-widest text-purple-200 hover:text-white">
-        ← Landing Page
-      </a>
-      <span class="font-display italic font-extrabold tracking-[0.2em] text-xl text-fuchsia-300">SΞVG</span>
-    </div>
-
-    <div class="flex rounded-xl bg-purple-950/60 p-1 border border-purple-500/30 mb-6">
-      <button id="tab-login" type="button" onclick="switchTab('login')" class="flex-1 py-2.5 rounded-lg text-xs font-display font-bold uppercase tracking-widest bg-purple-600 text-white">
-        Login
-      </button>
-      <button id="tab-register" type="button" onclick="switchTab('register')" class="flex-1 py-2.5 rounded-lg text-xs font-display font-bold uppercase tracking-widest text-purple-200 hover:text-white">
-        Register
-      </button>
-    </div>
-
-    <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
-      <h1 class="font-display italic font-bold uppercase text-2xl text-white">Portal Sign In</h1>
-      <p class="text-xs text-purple-200/70">Routes automatically to Admin, Clan Leader, or Clan Member portal.</p>
-      <input id="login-identifier" type="text" required placeholder="Gmail address" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
-      <input id="login-password" type="password" required placeholder="Password" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
-            <button id="login-submit" type="submit" class="w-full py-3 rounded-lg font-display font-bold uppercase tracking-widest text-sm bg-gradient-to-r from-purple-700 to-fuchsia-600 text-white hover:opacity-95">
-        Sign In
-      </button>
-    </form>
-
-    <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4 hidden">
-      <h1 class="font-display italic font-bold uppercase text-2xl text-white">Create SΞVG Account</h1>
-      <p class="text-xs text-purple-200/70">Create an account, then apply to become an official SΞVG member.</p>
-      <div class="flex items-center rounded-lg bg-purple-950/40 border border-purple-500/30 focus-within:border-purple-400">
-        <span class="pl-4 pr-2 text-sm font-bold text-fuchsia-300 whitespace-nowrap">SΞVG |</span>
-        <input id="reg-tag" type="text" required maxlength="30" placeholder="Your name (e.g. YKM)" aria-label="Your name, added after SΞVG |" class="w-full min-w-0 pr-4 py-3 bg-transparent text-sm text-white focus:outline-none" />
-      </div>
-      <input id="reg-email" type="email" required placeholder="Gmail address" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
-      <input id="reg-password" type="password" required minlength="8" placeholder="Password (min. 8 chars)" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
-      <button id="reg-submit" type="submit" class="w-full py-3 rounded-lg font-display font-bold uppercase tracking-widest text-sm bg-gradient-to-r from-purple-700 to-fuchsia-600 text-white hover:opacity-95">
-        Register Account
-      </button>
-    </form>
-
-    <div id="status-msg" class="mt-4 text-xs text-center text-fuchsia-300 min-h-[1.25rem]"></div>
-  </div>
-
-  <script>
-function setStatus(m, bad) { const el = document.getElementById('status-msg'); el.textContent = m; el.style.color = bad ? '#fda4af' : '#f0abfc'; }
-function switchTab(t) {
-  for (const n of ['login','register']) {
-    document.getElementById(n+'-form').classList.toggle('hidden', n !== t);
-    document.getElementById('tab-'+n).classList.toggle('bg-purple-600', n === t);
-  }
-  setStatus('');
-}
-const LIMIT_MSG = 'Too many emails were sent just now. Please try again later.';
-const val = id => document.getElementById(id).value.trim();
-async function handleLogin(e) {
-  e.preventDefault(); setStatus('Signing in...');
-  const { error } = await sb.auth.signInWithPassword({ email: val('login-identifier'), password: document.getElementById('login-password').value });
-  if (error) return setStatus(error.message, true);
+<body>
+<main class="card">
+<a class="logo" href="index.html">SΞVG</a>
+<h1><span id="title">Sign in</span><small>/ Fill out the form</small></h1>
+<form id="f-login">
+<label>Gmail address<input id="email" type="email" required autocomplete="username"></label>
+<label>Password<input id="pass" type="password" required autocomplete="current-password"></label>
+<button class="btn main">Sign in</button>
+<button type="button" class="link" data-go="forgot">Forgot your password?</button>
+<button type="button" class="btn" data-go="register">Create an account</button>
+</form>
+<form id="f-register" hidden>
+<label>Name (SΞVG | is added for you)<input id="tag" type="text" required maxlength="30"></label>
+<label>Gmail address<input id="r-email" type="email" required ></label>
+<label>Password<input id="r-pass" type="password" required maxlength="64" autocomplete="new-password"></label>
+<label>Confirm password<input id="r-pass2" type="password" required autocomplete="new-password"></label>
+<button class="btn main">Create account</button>
+<button type="button" class="btn" data-go="login">Sign in</button>
+</form>
+<form id="f-forgot" hidden>
+<label>Gmail address<input id="f-email" type="email" required ></label>
+<button class="btn main">Send reset link</button>
+<button type="button" class="btn" data-go="login">Sign in</button>
+</form>
+<p id="msg" class="msg" role="status"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id), say = t => $('msg').textContent = t;
+const friendly = e => /email rate limit/i.test(e.message) ? 'Too many emails were sent just now. Please try again later.' : e.message;
+const titles = { login: 'Sign in', register: 'Create account', forgot: 'Reset password' };
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
+  for (const n in titles) $('f-' + n).hidden = n !== b.dataset.go;
+  $('title').textContent = titles[b.dataset.go]; say('');
+});
+meter($('r-pass'));
+const enter = async () => {
   const p = await getProfile();
-  if (!p) return setStatus('This account has no clan profile. Ask an admin.', true);
+  if (!p) return say('This account has no clan profile. Ask an admin.');
   location.href = pageFor(p.role);
-}
-async function forgot() {
-  const email = val('login-identifier');
-  if (!email) return setStatus('Type your email first, then tap Forgot password.', true);
-  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: new URL('reset.html', location.href).href });
-  setStatus(error ? (/email rate limit/i.test(error.message) ? LIMIT_MSG : error.message) : 'Check your email for the reset link.', !!error);
-}
-async function handleRegister(e) {
+};
+$('f-login').onsubmit = async e => {
+  e.preventDefault(); say('Signing in...');
+  const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pass').value });
+  if (error) return say(friendly(error));
+  enter();
+};
+$('f-register').onsubmit = async e => {
   e.preventDefault();
-  if (!/@gmail\.com$/i.test(val('reg-email'))) return setStatus('Please use a Gmail address.', true);
-  if (!bareTag(val('reg-tag'))) return setStatus('Type your name.', true);
-  setStatus('Creating account...');
-  const { data, error } = await sb.auth.signUp({ email: val('reg-email'), password: document.getElementById('reg-password').value,
-    options: { data: { gamer_tag: clanTag(val('reg-tag')) } } });
-  if (error) return setStatus(/email rate limit/i.test(error.message) ? LIMIT_MSG : /already registered/i.test(error.message) ? 'That Gmail already has an account. Please log in.' : /database error/i.test(error.message) ? 'That Gmail or gamer tag is already used. Try logging in.' : error.message, true);
-  if (data.user?.identities?.length === 0) return setStatus('That Gmail already has an account. Please log in.', true);
-  if (!data.session) { // no session yet: sign in right away
-    const { error: signInError } = await sb.auth.signInWithPassword({ email: val('reg-email'), password: document.getElementById('reg-password').value });
-    if (signInError) return setStatus(/not confirmed/i.test(signInError.message) ? 'Account created. Confirm it from your Gmail, then log in.' : 'Account created. Try logging in.');
+  const email = $('r-email').value.trim(), password = $('r-pass').value;
+  if (!/@gmail\.com$/i.test(email)) return say('Please use a Gmail address.');
+  if (!bareTag($('tag').value)) return say('Type your name.');
+  if (!strong(password)) return say('Your password does not meet all four rules.');
+  if (password !== $('r-pass2').value) return say('The passwords do not match.');
+  say('Creating account...');
+  const { data, error } = await sb.auth.signUp({ email, password, options: { data: { gamer_tag: clanTag($('tag').value) } } });
+  if (error) return say(/already registered/i.test(error.message) ? 'That Gmail already has an account. Please sign in.' : /database error/i.test(error.message) ? 'That Gmail or name is already used.' : friendly(error));
+  if (data.user?.identities?.length === 0) return say('That Gmail already has an account. Please sign in.');
+  if (!data.session) {
+    const signIn = await sb.auth.signInWithPassword({ email, password });
+    if (signIn.error) return say('Account created. Check your Gmail to confirm it, then sign in.');
   }
   location.href = 'member.html';
-}
+};
+$('f-forgot').onsubmit = async e => {
+  e.preventDefault(); say('Sending...');
+  const { error } = await sb.auth.resetPasswordForEmail($('f-email').value.trim(), { redirectTo: new URL('reset.html', location.href).href });
+  say(error ? friendly(error) : 'Check your email for the reset link.');
+};
 getProfile().then(p => { if (p) location.href = pageFor(p.role); });
 </script>
-<script src="fx.js"></script>
 </body>
 </html>
