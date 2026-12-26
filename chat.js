@@ -142,6 +142,7 @@ const RELAY = [
   #ch .event .join{background:#248a52;color:#fff;border-radius:99px;padding:7px 16px;font-weight:600}
   /* camera and shared screen are shown whole, in their own shape */
   .tile.cam video,.tile.screen video{object-fit:contain}
+  .tile.mirror video{transform:scaleX(-1)}
   </style>`);
 
   const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -363,6 +364,7 @@ const RELAY = [
       if (p.avatar) tile.style.setProperty('--pic', picture(p.avatar));
       const stream = id === myId ? video && new MediaStream([video]) : peers.get(id)?.video;
       if (p.video && stream) {
+        if (id === myId && source === 'cam') tile.classList.add('mirror'); // only my own preview
         tile.classList.add('live', p.video === 'screen' ? 'screen' : 'cam');
         tile.append(Object.assign(el('video'), { autoplay: true, muted: true, playsInline: true, srcObject: stream }));
       } else tile.append(face(p.name, p.avatar));
