@@ -1,7 +1,11 @@
 // Member page: chat (text, photos, voice messages) and voice call for clan members of the same game
 
 // Voice relay (TURN) for phones and strict networks: paste the servers from your TURN provider between the brackets
-const RELAY = [];
+// To switch it on: put your values in place of the YOUR-... words, then delete the // in front of those two lines
+const RELAY = [
+  // { urls: 'turn:YOUR-SERVER:80', username: 'YOUR-USERNAME', credential: 'YOUR-PASSWORD' },
+  // { urls: 'turns:YOUR-SERVER:443?transport=tcp', username: 'YOUR-USERNAME', credential: 'YOUR-PASSWORD' },
+];
 
 (async () => {
   const me = await getProfile(); if (!me) return;
