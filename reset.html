@@ -1,9 +1,39 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://tlxljqhdtphpunzeyiqf.supabase.co; object-src 'none'; base-uri 'self'">
-<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SΞVG: New password</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth.js"></script>
-<style>body{background:#050208;color:#f3ecfa;font-family:sans-serif;max-width:22rem;margin:15vh auto;padding:1rem}input,button{width:100%;box-sizing:border-box;padding:.8rem;margin:.4rem 0;border-radius:.5rem;border:1px solid #9333ea;background:#120521;color:#fff}button{background:#9333ea}</style><link rel="stylesheet" href="effects.css">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SΞVG — New password</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Rajdhani:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="auth.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
+<script src="pw.js"></script>
 </head>
-<body><h1>Set a new password</h1><form id="f"><input id="p" type="password" minlength="8" required placeholder="New password" aria-label="New password"><button>Save password</button></form><p id="m" role="status"></p>
-<script>f.onsubmit = async e => { e.preventDefault(); const { error } = await sb.auth.updateUser({ password: p.value }); m.textContent = error ? error.message : 'Password saved.'; if (!error) location.href = 'login.html'; };</script><script src="fx.js"></script>
-</body></html>
+<body>
+<main class="card">
+<a class="logo" href="index.html">SΞVG</a>
+<h1>New password<small>/ Fill out the form</small></h1>
+<form id="f">
+<label>New password<input id="p" type="password" required maxlength="64" autocomplete="new-password"></label>
+<label>Confirm new password<input id="p2" type="password" required autocomplete="new-password"></label>
+<button class="btn main">Save password</button>
+</form>
+<p id="m" class="msg" role="status"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id), say = t => $('m').textContent = t;
+meter($('p'));
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  if (!strong($('p').value)) return say('Your password does not meet all four rules.');
+  if ($('p').value !== $('p2').value) return say('The passwords do not match.');
+  const { error } = await sb.auth.updateUser({ password: $('p').value });
+  if (error) return say(error.message);
+  await logout();
+};
+</script>
+</body>
+</html>
