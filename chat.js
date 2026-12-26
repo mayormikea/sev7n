@@ -305,6 +305,23 @@ const RELAY = [];
   // Voice call: audio goes directly between browsers, Supabase only introduces them
   const myId = crypto.randomUUID(), peers = new Map(), meters = new Map();
   let inCall = false, channel, mic, ctx, timer, video = null, source = '', muted = false, deaf = false;
+  let raw;
+  // Voice clean-up: cut low rumble, lift speech, even out loud and quiet voices
+  const clarify = stream => {
+    const node = (make, settings) => {
+      const n = make.call(ctx);
+      for (const [k, v] of Object.entries(settings)) k === 'type' ? n.type = v : n[k].value = v;
+      return n;
+    };
+    const out = ctx.createMediaStreamDestination();
+    ctx.createMediaStreamSource(stream)
+      .connect(node(ctx.createBiquadFilter, { type: 'highpass', frequency: 100 }))
+      .connect(node(ctx.createBiquadFilter, { type: 'peaking', frequency: 3000, Q: 1, gain: 3 }))
+      .connect(node(ctx.createBiquadFilter, { type: 'lowpass', frequency: 9000 }))
+      .connect(node(ctx.createDynamicsCompressor, { threshold: -24, knee: 20, ratio: 3, attack: 0.005, release: 0.2 }))
+      .connect(out);
+    return out.stream;
+  };
   const send = (to, data) => channel.send({ type: 'broadcast', event: 'signal', payload: { from: myId, to, ...data } });
   const listen = (id, stream) => {
     const a = ctx.createAnalyser(); a.fftSize = 512;
@@ -381,6 +398,12 @@ const RELAY = [];
     pc.onicecandidate = e => e.candidate && send(id, { ice: e.candidate });
     pc.onconnectionstatechange = () => {
       draw();
+      if (pc.connectionState === 'connected') pc.getSenders().filter(x => x.track?.kind === 'audio').forEach(sender => {
+        const settings = sender.getParameters();
+        if (!settings.encodings?.length) return;
+        settings.encodings[0].maxBitrate = 64000; // clearer voice
+        sender.setParameters(settings).catch(() => {});
+      });
       if (pc.connectionState !== 'failed') return;
       note('Could not connect to a teammate. This network may need the voice relay.');
       if (id > myId && !peer.retried) { peer.retried = true; offer(id, true); }
@@ -454,7 +477,7 @@ const RELAY = [];
     }
     inCall = false;
     [...peers.keys()].forEach(drop); meters.clear(); clearInterval(timer);
-    mic?.getTracks().forEach(t => t.stop()); mic = null;
+    mic?.getTracks().forEach(t => t.stop()); raw?.getTracks().forEach(t => t.stop()); mic = raw = null;
     setVideo(null);
     ctx?.close(); ctx = null;
     if (channel) { const old = channel; channel = null; await sb.removeChannel(old); }
@@ -465,9 +488,11 @@ const RELAY = [];
   const join = async () => {
     busy(true); $('call-info').textContent = 'Connecting...';
     ctx = new AudioContext();
-    try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+    try { raw = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, voiceIsolation: true, channelCount: 1 } }); }
     catch { return leave('Allow microphone access to join the call.'); }
-    muted = deaf = false; toggles(); ctx.resume(); listen(myId, mic);
+    await ctx.resume();
+    try { mic = clarify(raw); } catch { mic = raw; }
+    muted = deaf = false; toggles(); listen(myId, mic);
     await sb.realtime.setAuth();
     channel = sb.channel(`voice:${me.main_game}`, { config: { private: true, presence: { key: myId } } });
     channel.on('broadcast', { event: 'signal' }, e => handle(e.payload))
